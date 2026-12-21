@@ -55,10 +55,11 @@ These are proposals. Priorities can change as we test feasibility on the instrum
 
 - **MPE Support**
 
-## Shelved / Rejected
+## Suggested by community but on hold for now
 
 - **Synth-specific Vintage / Env Shape presets** — prefer variable per-envelope snappiness + `Voice Number` mod source.
-- **Binaural mode** — shelved for now.
-- **8-bit / 12-bit lo-fi mode** — shelved.
-- **Linear FM / Phase Distortion** — shelved.
-- **`Stretch Key` as mod source** — unclear value.
+- **Binaural mode** 
+- **8-bit / 12-bit lo-fi mode** 
+- **Linear FM / Phase Distortion** 
+- **`Stretch Key` as mod source**
+- ** Deeper changes to playback engine: granular, wavetable etc **
