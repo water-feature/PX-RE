@@ -20,9 +20,7 @@
   <hr>
   <section id="firmware" aria-labelledby="firmware-heading">
     <h2 id="firmware-heading">Create patched firmware</h2>
-    <p>Select your original <code>PxUpdate_V2.2.2.0.0.bin</code> to create <code>PxUpdate_V2.2.2.2.8.bin</code>, with all the fixes listed below.</p>
-    <p>All firmware processing stays on your computer. Your firmware is never uploaded. There are no analytics, external scripts or server-side patching.</p>
-    <p>Before installing, read the <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery guide</a> and <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md#2-back-up-the-original-ssd">back up your SSD</a>. Install at your own risk and keep generated firmware private.</p>
+    <p>Select factory <code>PxUpdate_V2.2.2.0.0.bin</code> and generate a patched update file with the changes listed below. All processing happens locally. Before installing, read the <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery guide</a> and <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md#2-back-up-the-original-ssd">back up your SSD</a>. Install at your own risk and keep generated firmware private. No affiliation with Sequential.</p>
     <p><label for="firmware-file">Stock firmware file:</label><br><input type="file" id="firmware-file" accept=".bin" aria-describedby="firmware-help firmware-status"></p>
     <p id="firmware-help">Only the exact stock 2.2.2.0.0 image (3,099,064 bytes) is accepted. The contents are verified by SHA-256; renaming another file will not work.</p>
     <button type="button" id="firmware-create" disabled>Create patched firmware</button>
