@@ -27,7 +27,7 @@
 
 1. Read the [recovery guide](RECOVERY.md) and [back up your SSD](SSD%20expansion/README.md#2-back-up-the-original-ssd). Installing unofficial firmware carries risk.
 2. Get the original [Sequential OS](https://sequential.com/support/download/prophet-x-operating-system/) and extract `PxUpdate_V2.2.2.0.0.bin`.
-3. Open the browser patcher and select that file. For offline use, download the repository, extract it and open `website/index.html`. Processing stays on your computer.
+3. Open the [browser patcher](https://water-feature.github.io/PX-RE/) and select that file. For offline use, download the repository, extract it and open `website/index.html`. Processing stays on your computer.
 4. Copy `PxUpdate_V2.2.2.2.8.bin` to your update USB drive. Keep the filename exactly as shown. Check the saved copy against the values below.
 5. Follow [Sequential’s update instructions](https://sequential.com/updating-prophet-x-os/).
 
