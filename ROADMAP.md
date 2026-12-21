@@ -34,14 +34,15 @@ These are proposals. Priorities can change as we test feasibility on the instrum
     - **Soft Knob 3 — Arp Gate** (`10–100%`, default `100%`, `1%` per click, NRPN `10–100` where `0 = 100%`)
     - **Soft Knob 4 — Seq Gate** (`10–100%`, default `100%`, releases 1 clock tick / `1/48` beat before next step so notes never hang; swing-aware; tied steps unchanged)
 
-  - **On-the-fly transpose toggle:** Turn sequence transposing on/off without holding `REC`.
-  - **Playback modes & tricks:** Forward / Reverse / Random direction, ratcheting, step jump.
-  - 
+- **On-the-fly transpose toggle:** Turn sequence transposing on/off without holding `REC`.
+
+- **Playback modes & tricks:** Forward / Reverse / Random direction, ratcheting, step jump.
+
 - **Variable Envelope Slope / Snappiness**: Per-envelope variable curve/snappiness control for each envelope (rather than fixed synth-model presets).
 
-  - **Sample Rate Reduction** as a mod destination (enables keyboard tracking / Fairlight-style variable sample rate).
-  - **Sample Velocity Number** as a mod destination (modulate which velocity layer plays via LFO, wheel, etc.).
-  - **Scale-quantized S&H LFO -> Pitch.**
+- **Sample Rate Reduction** as a mod destination (enables keyboard tracking / Fairlight-style variable sample rate).
+- **Sample Velocity Number** as a mod destination (modulate which velocity layer plays via LFO, wheel, etc.).
+- **Scale-quantized S&H LFO -> Pitch.**
 
 ## Needs Investigation
 
