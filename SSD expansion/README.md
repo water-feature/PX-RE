@@ -19,7 +19,7 @@ Your original SSD is only read during backup and stays disconnected during resto
 
 ## Download the tool
 
-Download the image for your computer from [Prophet X SSD Expansion Tools v1.0](https://github.com/water-feature/PX-RE/releases/tag/ssd-tools-v1.0):
+Release page: [Prophet X SSD Expansion Tools v1.0](https://github.com/water-feature/PX-RE/releases/tag/ssd-tools-v1.0):
 
 | Platform | Download | Size | SHA-256 |
 |---|---|---:|---|
