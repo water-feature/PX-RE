@@ -105,6 +105,6 @@ The sender checks for a newer result before sending END. If it belongs to a diff
 
 ## Verification
 
-The owner identified the hardware-tested image by the [release hash](../README.md#independently-verify-the-saved-file). The [host and PIC tests](../tools/check_waveform.py) exercise WAV parsing, display framing, dropped or malformed chunks, slot selection and rendering. The [sender test](../tools/check_sender.py) executes the generated x86 code with a modelled ring and clock. It checks contention, wraparound, all 15 mid-burst deferrals and repeated requests. These checks do not measure real-time performance on the synth.
+The owner identified the hardware-tested image by the [release hash](../ARCHITECTURE.md#exact-package-layout). The [host and PIC tests](../tools/check_waveform.py) exercise WAV parsing, display framing, dropped or malformed chunks, slot selection and rendering. The [sender test](../tools/check_sender.py) executes the generated x86 code with a modelled ring and clock. It checks contention, wraparound, all 15 mid-burst deferrals and repeated requests. These checks do not measure real-time performance on the synth.
 
 [Back to the changelog](../README.md)

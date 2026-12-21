@@ -34,7 +34,7 @@
 
 1. Read the [recovery guide](RECOVERY.md) and [back up your SSD](SSD%20expansion/README.md#2-back-up-the-original-ssd). Installing unofficial firmware carries risk.
 2. Download the latest factory [firmware file](https://sequential.com/support/download/prophet-x-operating-system/) and extract `PxUpdate_V2.2.2.0.0.bin`.
-3. Open the [browser patcher](https://water-feature.github.io/PX-RE/) and select that file. To build manually, use the python [firmware builder](https://github.com/water-feature/PX-RE/tree/main/firmware_builder).
+3. Open the [browser patcher](https://water-feature.github.io/PX-RE/) and select that file. To build manually, use the python [firmware builder](firmware_builder).
 4. Copy `PxUpdate_V2.2.2.2.8.bin` to your update USB drive and follow [Sequential’s update instructions](https://sequential.com/updating-prophet-x-os/).
 
 

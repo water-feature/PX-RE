@@ -21,8 +21,7 @@
   <section id="firmware" aria-labelledby="firmware-heading">
     <h2 id="firmware-heading">Create patched firmware</h2>
     <p>Select factory <code>PxUpdate_V2.2.2.0.0.bin</code> and generate a patched update file with the changes listed below. All processing happens locally. Before installing, read the <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery guide</a> and back up your SSD. Install at your own risk and keep generated firmware private.</p>
-    <p><label for="firmware-file">Stock firmware file:</label><br><input type="file" id="firmware-file" accept=".bin" aria-describedby="firmware-help firmware-status"></p>
-    <p id="firmware-help">Only the exact stock 2.2.2.0.0 image (3,099,064 bytes) is accepted. The contents are verified by SHA-256; renaming another file will not work.</p>
+    <p><label for="firmware-file">Stock firmware file:</label><br><input type="file" id="firmware-file" accept=".bin" aria-describedby="firmware-status"></p>
     <button type="button" id="firmware-create" disabled>Create patched firmware</button>
     <p id="firmware-status" role="status" aria-live="polite">No file selected.</p>
     <div id="downloads" aria-label="Verified downloads"></div>
@@ -74,7 +73,7 @@
       <li>Keep a verified SSD backup and read the <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery guide</a>.</li>
       <li>Obtain the original <a href="https://sequential.com/support/download/prophet-x-operating-system/">Sequential 2.2.2.0.0 firmware</a>, select it above, then create and download the verified update.</li>
       <li>Copy the update to your USB update drive. Keep its exact name: <code>PxUpdate_V2.2.2.2.8.bin</code>.</li>
-      <li><a href="https://github.com/water-feature/PX-RE#independently-verify-the-saved-file">Independently verify the size and SHA-256</a> of the copy on the USB drive using the values below.</li>
+      <li><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md#exact-package-layout">Independently verify the size and SHA-256</a> of the copy on the USB drive using the values below.</li>
       <li>Follow <a href="https://sequential.com/updating-prophet-x-os/">Sequential’s Prophet X update procedure</a>.</li>
     </ol>
     <p>Expected output: <strong>3,197,128 bytes</strong><br>SHA-256: <code class="hash">5cb2f1ab837dc56b370d35af2024d0742324cbc88d6ebdbf70a96e12a2874211</code></p>

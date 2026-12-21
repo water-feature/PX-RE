@@ -6,7 +6,7 @@ Run from the repository root with Python 3.11 or newer and Clang on your PATH. T
 python3 firmware_builder/patch.py /path/to/PxUpdate_V2.2.2.0.0.bin -o /path/to/PxUpdate_V2.2.2.2.8.bin
 ```
 
-Use a new output path. The builder saves the update and a JSON report alongside it. Verify the [size and hash](../README.md#independently-verify-the-saved-file) before use. Keep the generated files private.
+Use a new output path. The builder saves the update and a JSON report alongside it. Verify the [size and hash](../ARCHITECTURE.md#exact-package-layout) before use. Keep the generated files private.
 
 ## Directory map
 
