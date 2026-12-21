@@ -2,6 +2,9 @@
 
 [Browser patcher](https://water-feature.github.io/PX-RE/) · [SSD expansion tools](SSD%20expansion/README.md) · [Synth architecture](ARCHITECTURE.md)
 
+<img width="3627" height="815" alt="DSCF4341-EDIT (1)" src="https://github.com/user-attachments/assets/ae2b7896-605d-4646-afc4-67acbed88af7" />
+
+
 ## Changelog
 
 | PxUpdate   | Date       | Change                                                                                                                                                                                                                                                                                                                                     |
