@@ -60,4 +60,4 @@ These are proposals. Priorities can change as we test feasibility on the instrum
 - **8-bit / 12-bit lo-fi mode** 
 - **Linear FM / Phase Distortion** 
 - **`Stretch Key` as mod source**
-- ** Deeper changes to playback engine: granular, wavetable etc **
+- **Deeper changes to playback engine: granular, wavetable etc**
