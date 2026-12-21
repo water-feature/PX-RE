@@ -2,7 +2,7 @@
 
 These are proposals. Priorities can change as we test feasibility on the instrument. See the [changelog](README.md) for implemented features.
 
-## High Priority
+## In progress
 
 - **Screen Lock**
   - Hold `Revert` + press `Show` to lock the OLED screen on the current soft-knob page (both buttons light up); press either button to exit.
