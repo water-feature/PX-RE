@@ -17,7 +17,7 @@ Your original SSD is only read during backup and stays disconnected during resto
 
 > **Important:** Whenever macOS or Windows pops up a message asking to **initialise** or **format** your Prophet X SSD, always click **Ignore** or **Cancel**.
 
-## Download the tool
+## Download the image
 
 Release page: [Prophet X SSD Expansion Tools v1.0](https://github.com/water-feature/PX-RE/releases/tag/ssd-tools-v1.0):
 
@@ -26,7 +26,7 @@ Release page: [Prophet X SSD Expansion Tools v1.0](https://github.com/water-feat
 | Apple Silicon Mac (UTM / ARM64 VM) | [`Prophet-X-SSD-Tool-macOS-ARM64.qcow2`](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-macOS-ARM64.qcow2) | 116 MB | `3af4a9e3c273a4516555d344cadeb1541c1ef0b6be8606da2fbc33967cef4244` |
 | Windows / Intel / AMD 64-bit PC (VirtualBox or USB boot) | [`Prophet-X-SSD-Tool-Windows-PC-x86_64.iso`](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-Windows-PC-x86_64.iso) | 126 MB | `4f8c2b20f08e8c6b51c91ac872b1c5e6e79e6bee847d10b5132ebce06eaea1c5` |
 
-## 1. Boot the tool
+## 1. Boot the image
 
 ### Apple Silicon Mac (UTM)
 1. Install [UTM](https://mac.getutm.app/) (or any ARM64 Linux VM app).
