@@ -2,6 +2,8 @@
 
 [Browser patcher](https://water-feature.github.io/PX-RE/) · [SSD expansion tools](SSD%20expansion/README.md) · [Synth architecture](ARCHITECTURE.md)
 
+## Changelog
+
 | PxUpdate   | Date       | Change                                                                                                                                                                                                                                                                                                                                     |
 | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 2.2.2.2.8  | 2026-12-21 | **[OLED sample waveform](features/waveform.md)** - display waveform of last-played sample on currently-selected instrument. <br>Bugfixes:<br>[stretch activation and linked velocity edits](features/stretch.md#corrections-included-in-22227)<br>[Faster voice-steal fade](features/voice-stealing.md#faster-quick-release-in-22228) <br> |
