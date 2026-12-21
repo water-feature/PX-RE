@@ -37,7 +37,7 @@ class BrowserSourceTests(unittest.TestCase):
         with patch.object(checker,'ROOT',root),contextlib.redirect_stdout(io.StringIO()):checker.main()
 
     def test_stale_browser_pins_fail(self):
-        for name, old in [('patcher.js','fixture'), ('patcher.js','911'), ('index.html','fixture'), ('index.html','911')]:
+        for name, old in [('patcher.js','fixture'), ('patcher.js','911'), ('index.html','fixture')]:
             with self.subTest(name=name,old=old),tempfile.TemporaryDirectory() as temp:
                 root=Path(temp);self.fixture(root)
                 path=root/'website'/name

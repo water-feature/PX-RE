@@ -16,7 +16,6 @@
 <main>
   <h1>PX-RE</h1>
   <p>Community firmware fixes and SSD resources for the Sequential Prophet X.</p>
-  <p>Independent community project. Not affiliated with Sequential.</p>
   <nav aria-label="Page sections"><a href="#firmware">Patch firmware</a> · <a href="#instructions">Installation</a> · <a href="#ssd">SSD expansion</a> · <a href="#documentation">Documentation</a></nav>
   <hr>
   <section id="firmware" aria-labelledby="firmware-heading">
@@ -31,26 +30,50 @@
     <div id="downloads" aria-label="Verified downloads"></div>
     <noscript>JavaScript is required. You can also use the <a href="https://github.com/water-feature/PX-RE/blob/main/firmware_builder/README.md">local builder</a>.</noscript>
     <details>
-      <summary>What’s included in 2.2.2.2.8</summary>
-      <ul>
-        <li>OLED waveform view for samples.</li>
-        <li>Voice stealing, sample-end fades and loop boundary fixes.</li>
-        <li>Sample window editing, Stretch velocity selection and 1/32 and 1/64 loop sync.</li>
-        <li>SysEx reception, preset browsing, display and encoder improvements.</li>
-      </ul>
-      <p>See the <a href="https://github.com/water-feature/PX-RE">full changelog</a>.</p>
-    </details>
-    <details>
-      <summary>What the patcher verifies</summary>
-      <p>Exact stock identity, container framing and checksums, all guarded patch writes, changed-byte ownership, the unchanged FPGA record, ELF sections and load mappings, all 911 unwind-index targets, revision headers and gates, and the exact final length and SHA-256.</p>
-      <p>The browser uses a fixed guarded-write recipe generated from the direct Python builder. Matching stock bytes are copied from your input. See the <a href="https://github.com/water-feature/PX-RE/blob/main/website/README.md">browser implementation and verification notes</a>.</p>
+      <summary>Full changelog</summary>
+      <dl>
+        <dt>2.2.2.2.8 <time>2026-12-21</time></dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/waveform.md">OLED sample waveform</a> - display waveform of last-played sample on currently-selected instrument. <br>Bugfixes:<br><a href="https://github.com/water-feature/PX-RE/blob/main/features/stretch.md#corrections-included-in-22227">stretch activation and linked velocity edits</a><br><a href="https://github.com/water-feature/PX-RE/blob/main/features/voice-stealing.md#faster-quick-release-in-22228">Faster voice-steal fade</a></dd>
+        <dt>2.2.2.2.5</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md#full-main-revision-in-the-global-menu">Full Main version display</a> - small tweak to display full 'main' version number</dd>
+        <dt>2.2.2.2.4</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md#reclaimed-pic-flash">Reclaimed controller flash</a> - compacted display startup data to reclaim 98kb of flash space</dd>
+        <dt>2.2.2.2.3</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/preset-browsing.md">Preset scheduling</a> - further tweaks to speed up preset browsing.</dd>
+        <dt>2.2.2.2.2 <time>2026-10-11</time></dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/loop-sync.md">Shorter loop divisions</a> - Added 1/32 and 1/64 loop sync divisions.</dd>
+        <dt>2.2.2.2.0</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/instrument-selection.md">Type encoder</a> - changing Type selects the second instrument entry when available, skipping the blank first entry.</dd>
+        <dt>2.2.2.1.15</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/window-scrolling.md">Loop scrolling</a> - reduced clicks when scrolling across loop boundaries. Still not perfect!</dd>
+        <dt>2.2.2.1.8</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/stretch.md">Stretch velocity</a> - Stretch selects the held note’s velocity layer and allows menu changes.</dd>
+        <dt>2.2.2.1.4</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/encoders.md">Encoder acceleration</a> - fast turns no longer skip ahead through menu values. Sample controls remain accelerated.</dd>
+        <dt>2.2.2.1.2</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/preset-browsing.md">Preset browsing</a> - reduced display lag when browsing presets.</dd>
+        <dt>2.2.2.0.9</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/center-moves-window.md">Center moves window</a> - turning Center past either edge shifts Start and End together.</dd>
+        <dt>2.2.2.0.8</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/endpoint-editing.md">Linked layer editing</a> - protected the sample window when editing both layers. Moving Start or End can push Center.</dd>
+        <dt>2.2.2.0.6</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/sample-tail.md">Sample tail bug fix</a> - extending End after playback finishes no longer retriggers the sample tail.</dd>
+        <dt>2.2.2.0.5</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/sample-end-fade.md">Sample-end fade</a> - reduce clicks by adding a 5 ms fade at the end of unlooped samples, including reverse playback</dd>
+        <dt>2.2.2.0.3</dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/sysex.md">SysEx bug fix</a> — synth no longer has to be set to channel 2 to receive sysex</dd>
+        <dt>2.2.2.0.2 <time>2026-10-03</time></dt>
+        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/voice-stealing.md">Voice stealing bug fix</a> - voice stealing now respects the amp envelope attack, reducing clicks on retrigger.</dd>
+        <dt>2.2.2.0.0 <time>2022-02-02</time></dt>
+        <dd>Factory firmware — Sequential’s original update is the input for the patcher.</dd>
+      </dl>
     </details>
   </section>
   <hr>
   <section id="instructions" aria-labelledby="instructions-heading">
     <h2 id="instructions-heading">Install the patched firmware</h2>
     <ol>
-      <li>Keep a verified SSD backup and read the recovery guide linked above.</li>
+      <li>Keep a verified SSD backup and read the <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery guide</a>.</li>
       <li>Obtain the original <a href="https://sequential.com/support/download/prophet-x-operating-system/">Sequential 2.2.2.0.0 firmware</a>, select it above, then create and download the verified update.</li>
       <li>Copy the update to your USB update drive. Keep its exact name: <code>PxUpdate_V2.2.2.2.8.bin</code>.</li>
       <li><a href="https://github.com/water-feature/PX-RE#independently-verify-the-saved-file">Independently verify the size and SHA-256</a> of the copy on the USB drive using the values below.</li>
@@ -61,11 +84,7 @@
   <hr>
   <section id="ssd" aria-labelledby="ssd-heading">
     <h2 id="ssd-heading">SSD expansion</h2>
-    <p>SSD backup and expansion is a separate procedure and does not require patched firmware. Download the bootable SSD tool for your platform from <a href="https://github.com/water-feature/PX-RE/releases/tag/ssd-tools-v1.0">Prophet X SSD Expansion Tools v1.0</a> and follow the <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">SSD expansion guide</a>.</p>
-    <ul>
-      <li><strong>Apple Silicon Mac (ARM64 VM):</strong> <a href="https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-macOS-ARM64.qcow2">Prophet-X-SSD-Tool-macOS-ARM64.qcow2</a> (116 MB) · <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md#apple-silicon-mac-utm">Mac instructions</a><br>SHA-256: <code class="hash">3af4a9e3c273a4516555d344cadeb1541c1ef0b6be8606da2fbc33967cef4244</code></li>
-      <li><strong>Windows / Intel / AMD 64-bit PC (VirtualBox or USB boot):</strong> <a href="https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-Windows-PC-x86_64.iso">Prophet-X-SSD-Tool-Windows-PC-x86_64.iso</a> (126 MB) · <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md#windows-pc-virtualbox">Windows/PC instructions</a><br>SHA-256: <code class="hash">4f8c2b20f08e8c6b51c91ac872b1c5e6e79e6bee847d10b5132ebce06eaea1c5</code></li>
-    </ul>
+    <p>Follow the <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">SSD expansion guide</a> to back up or expand your SSD. No firmware patch is required.</p>
   </section>
   <hr>
   <section id="documentation" aria-labelledby="documentation-heading">
@@ -74,13 +93,13 @@
       <li><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md">Hardware &amp; firmware architecture</a></li>
       <li><a href="https://github.com/water-feature/PX-RE">PX-RE repository and Python patcher</a></li>
       <li><a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">Recovery guide</a></li>
-      <li><a href="https://github.com/water-feature/PX-RE/blob/main/firmware_builder/direct/IMPLEMENTATION.md">Direct builder implementation</a></li>
       <li><a href="https://github.com/water-feature/PX-RE/blob/main/CONTRIBUTING.md">Contributing and reporting bugs</a></li>
       <li><a href="https://github.com/water-feature/PX-RE/archive/refs/heads/main.zip">Download source for offline use</a> — extract, then open <code>website/index.html</code> in a current browser.</li>
     </ul>
     <p>The patcher is static HTML, CSS and JavaScript. It needs no account, installation or build service. Use a current browser with Web Crypto support.</p>
     <p><a href="https://github.com/water-feature/PX-RE/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/water-feature/PX-RE/blob/main/NOTICE">Provenance and notices</a></p>
   </section>
+  <footer>Independent community project. Not affiliated with Sequential.</footer>
 </main>
 </body>
 </html>

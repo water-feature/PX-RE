@@ -33,8 +33,7 @@ def main():
     count = re.search(r'len\(pairs\)\s*!=\s*(\d+)', validator)[1]
     if (f"const FINAL_SHA256 = '{recipe['final_sha256']}'" not in patcher
             or recipe['final_sha256'] not in page
-            or f'count === {count} ' not in patcher
-            or f'{count} unwind' not in page):
+            or f'count === {count} ' not in patcher):
         raise SystemExit('Browser output identity or unwind count differs from direct builder')
     for component in recipe['components']:
         cursor = component['factory_size']
