@@ -51,11 +51,9 @@ These are proposals. Priorities can change as we test feasibility on the instrum
   
 - **Maintain constant loop size:** from factory the sample controls use logarithmic scaling to provide more precise control at the start of the sample, but this also means that scanning a loop window through the sample will change the effective loop size. This feels like a bug to me but I'm not sure how feasible it will be to fix.
 
-## Low Priority
-
 - **MPE Support**
 
-## Suggested by community but on hold for now
+## Suggested but on hold
 
 - **Synth-specific Vintage / Env Shape presets** — prefer variable per-envelope snappiness + `Voice Number` mod source.
 - **Binaural mode** 
