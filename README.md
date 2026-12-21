@@ -1,4 +1,4 @@
-# PX-RE: unofficial resources for the Sequential Prophet X
+# PX-RE: updates, tools and resources for the Sequential Prophet X
 
 [Browser patcher](https://water-feature.github.io/PX-RE/) · [SSD expansion tools](SSD%20expansion/README.md) · [Synth architecture](ARCHITECTURE.md)
 
