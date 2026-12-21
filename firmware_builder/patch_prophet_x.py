@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Build Prophet X 2.2.2.2.2 from your exact factory 2.2.2.0.0 update.
+"""Build Prophet X 2.2.2.2.8 from your exact factory 2.2.2.0.0 update.
 
-Windows, macOS and Linux; Python 3.11+.
+Requires Python 3.11+ and Clang. See the build guide for tested versions.
 """
 from pathlib import Path
 import struct

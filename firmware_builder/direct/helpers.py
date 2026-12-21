@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 from elf_objects import Object, link
-from sources import b5_assembly, b8_assembly
+from sources import sample_fade_hooks, sample_completion_hooks
 
 HERE = Path(__file__).resolve().parent
 KEYS = {
@@ -12,7 +12,7 @@ KEYS = {
 }
 
 def source_inputs():
-    core = (HERE/'sources/b5_core.c').read_bytes()
+    core = (HERE/'sources/sample_fade.c').read_bytes()
     text = core.decode('utf-8')
     types = text[text.index('typedef unsigned int'):text.index('#define EXPORT')]
     prototypes = '\n'.join(m.replace('EXPORT ','')+';' for m in re.findall(r'^EXPORT [^{]+(?= \{)',text,re.M))
@@ -21,10 +21,10 @@ def source_inputs():
     policy = b'/* Generated from shared Python policy, 5 ms. */\n#define B5_FADE_INTERVALS 240\n#define B5_PREDICTION_HORIZON 304\n'
     return {
         'b5_core':{'b5_core.c':core,'b5_policy.generated.h':policy},
-        'b5_adapters':{'b5_adapters.c':(HERE/'sources/b5_adapters.c').read_bytes(),'b5_core.generated.h':header},
-        'b5_hooks':{'b5_hooks.objects.s':b5_assembly.assembly().encode('utf-8')},
-        'b8_adapters':{'b8_adapters.c':(HERE/'sources/b8_adapters.c').read_bytes(),'../b5_candidate_work/b5_core.generated.h':header},
-        'b8_hooks':{'b8_hooks.s':b8_assembly.assembly().encode('utf-8')},
+        'b5_adapters':{'b5_adapters.c':(HERE/'sources/sample_fade_adapters.c').read_bytes(),'b5_core.generated.h':header},
+        'b5_hooks':{'b5_hooks.objects.s':sample_fade_hooks.assembly().encode('utf-8')},
+        'b8_adapters':{'b8_adapters.c':(HERE/'sources/sample_completion_adapters.c').read_bytes(),'../b5_candidate_work/b5_core.generated.h':header},
+        'b8_hooks':{'b8_hooks.s':sample_completion_hooks.assembly().encode('utf-8')},
     }
 
 def restore_helpers(cache):
@@ -43,9 +43,9 @@ def restore_helpers(cache):
 def link_helpers(cache):
     objects = restore_helpers(cache)
     b5 = link([objects[n] for n in ('b5_core','b5_adapters','b5_hooks')],
-              0xf1000,0xf4000,b5_assembly.BINDINGS)
+              0xf1000,0xf4000,sample_fade_hooks.BINDINGS)
     bindings = {name:b5.symbols[name] for name in ('b5_ram_vtable','b5_read_original_return','b5_note_on')}
-    bindings.update({'b8_continue_'+n:c for n,_,_,c,_ in b8_assembly.JUMPS})
+    bindings.update({'b8_continue_'+n:c for n,_,_,c,_ in sample_completion_hooks.JUMPS})
     bindings.update(b8_zero=0x40060,b8_original_open=0x42660,
                     b8_original_resampler_reset=0x2e260,b8_note_skip=0x3644f)
     b8 = link([objects[n] for n in ('b8_adapters','b8_hooks')],0xf8000,0xfa000,bindings)

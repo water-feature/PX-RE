@@ -21,18 +21,28 @@ sha=lambda data:hashlib.sha256(data).hexdigest()
 class BrowserSourceTests(unittest.TestCase):
     def fixture(self,root):
         direct=root/'firmware_builder/direct';direct.mkdir(parents=True)
-        for name,text in (('build.py','authored code'),('recipe.json','{}'),('README.md','guide')):
+        for name,text in (('build.py','if len(pairs)!=911: raise ValueError'),('recipe.json','{}'),('README.md','guide')):
             (direct/name).write_text(text)
         cache=direct/'cache';cache.mkdir();(cache/'blob').write_bytes(b'synthetic cached input')
         site=root/'website';site.mkdir()
         sources={str(p.relative_to(root)):sha(p.read_bytes()) for p in source_paths(root)}
-        payload=json.dumps({'sources':sources,'components':[]})
+        (site/'patcher.js').write_text("const FINAL_SHA256 = 'fixture'; count === 911 && valid")
+        (site/'index.html').write_text('fixture 911 unwind entries')
+        payload=json.dumps({'final_sha256':'fixture','sources':sources,'components':[]})
         (site/'recipe.js').write_text('globalThis.PX_RECIPE_JSON = '+json.dumps(payload)+';\n')
         (site/'recipe-pin.js').write_text('globalThis.PX_RECIPE_SHA256 = "'+sha(payload.encode())+'";\n')
         return direct
 
     def check(self,root):
         with patch.object(checker,'ROOT',root),contextlib.redirect_stdout(io.StringIO()):checker.main()
+
+    def test_stale_browser_pins_fail(self):
+        for name, old in [('patcher.js','fixture'), ('patcher.js','911'), ('index.html','fixture'), ('index.html','911')]:
+            with self.subTest(name=name,old=old),tempfile.TemporaryDirectory() as temp:
+                root=Path(temp);self.fixture(root)
+                path=root/'website'/name
+                path.write_text(path.read_text().replace(old,'stale'))
+                with self.assertRaisesRegex(SystemExit,'Browser output identity'):self.check(root)
 
     def test_documentation_changes_do_not_invalidate_recipe(self):
         with tempfile.TemporaryDirectory() as temp:

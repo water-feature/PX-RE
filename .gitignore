@@ -20,3 +20,18 @@ __pycache__/
 
 # Retained local source-build workspace
 /firmware_builder/source-build/
+
+# Project-authored BIOS loader used by the maintenance builder
+!/SSD expansion/maintenance image build tool/bootloader.bin
+*.raw
+*.raw.xz
+*.ext4
+*.squashfs
+*.so
+*.gpr
+*.rep/
+*.EFI
+*.ko
+
+# Local editor state
+.obsidian/

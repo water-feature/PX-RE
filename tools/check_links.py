@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Check inline repository Markdown links and heading anchors; skip external URLs."""
+"""Check local Markdown links and repository targets on the static site."""
 import re
 import sys
 from pathlib import Path
@@ -47,12 +47,24 @@ def anchors(text):
 
 def main():
     errors = []
-    for source in sorted(ROOT.rglob('*.md')):
+    site = ROOT / 'website/index.html'
+    for source in [*sorted(ROOT.rglob('*.md')), site]:
         if '.git' in source.parts:
             continue
-        for destination in links(source.read_text()):
+        text = source.read_text()
+        destinations = re.findall(r'href="(https://github.com/water-feature/PX-RE[^"]*)"', text) if source == site else links(text)
+        for destination in destinations:
             url = urlsplit(destination)
-            if url.scheme or url.netloc:
+            prefix = '/water-feature/PX-RE'
+            if url.netloc == 'github.com' and url.path.startswith((prefix + '/blob/', prefix + '/tree/')):
+                parts = url.path[len(prefix):].split('/', 3)
+                if source != site or len(parts) != 4 or parts[2] != 'main':
+                    errors.append(f'{source.relative_to(ROOT)}: use a local link for {destination}')
+                    continue
+                url = url._replace(path='/' + parts[3])
+            elif url.netloc == 'github.com' and url.path == prefix and url.fragment:
+                url = url._replace(path='/README.md')
+            elif url.scheme or url.netloc:
                 continue
             target = (ROOT / unquote(url.path).lstrip('/') if url.path.startswith('/') else
                       source.parent / unquote(url.path)) if url.path else source
@@ -63,7 +75,7 @@ def main():
     if errors:
         print('\n'.join(errors), file=sys.stderr)
         raise SystemExit(1)
-    print('PASS: repository Markdown links and anchors')
+    print('PASS: Markdown links, anchors and website repository targets')
 
 
 if __name__ == '__main__':

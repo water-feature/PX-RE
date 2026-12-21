@@ -4,8 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'firmware_builder' / 'source_rebuild'))
-from container import parse, serialize, sum16
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'firmware_builder' / 'direct'))
+from px_container import parse, serialize, sum16
 
 
 def fixture():

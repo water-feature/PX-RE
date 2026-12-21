@@ -3,8 +3,8 @@
 'use strict';
 globalThis.PX = (() => {
   const FACTORY_SHA256 = 'a4b304b3bb48ca933ae63c99c0098698c497ebfc7c38ab2a823b5e0df4919fa9';
-  const FINAL_SHA256 = '488444589607a1b4e793a8d8f79a67c5bd50773b722c302e6d80bc1db77b4b7c';
-  const FACTORY_SIZE = 3099064, FINAL_SIZE = 3187784;
+  const FINAL_SHA256 = '5cb2f1ab837dc56b370d35af2024d0742324cbc88d6ebdbf70a96e12a2874211';
+  const FACTORY_SIZE = 3099064, FINAL_SIZE = 3197128;
   function require(ok, message) { if (!ok) throw new Error(message); }
   const equal = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
   const view = a => new DataView(a.buffer, a.byteOffset, a.byteLength);
@@ -141,7 +141,7 @@ globalThis.PX = (() => {
         owned.fill(1, w.offset, w.offset + w.size);
       }
       for (let i = 0; i < after.length; i++) require(owned[i] || (i < before.length && after[i] === before[i]), 'Unowned changed byte');
-      require(equal(records[index].header.slice(2, 7), new Uint8Array([2, 2, 2, 2, 2])), 'Wrong final revision header');
+      require(equal(records[index].header.slice(2, 7), new Uint8Array([2, 2, 2, 2, 8])), 'Wrong final revision header');
     }
     const app = records[0].payload, layout = elfLayout(app), allocated = [];
     for (const p of layout.programs) if (p.type === 1) require(p.fileSize <= p.memorySize, 'ELF load size exceeds memory size');
@@ -155,7 +155,7 @@ globalThis.PX = (() => {
     bounds(app, h.offset, h.size); const hdr = app.subarray(h.offset, h.offset + h.size), hv = view(hdr), av = view(app);
     require(equal(hdr.slice(0, 4), new Uint8Array([1, 27, 3, 59])), 'Unsupported unwind index encoding');
     bounds(hdr, 0, 12); const count = hv.getUint32(8, true);
-    require(count === 910 && hdr.length === 12 + count * 8, 'Final unwind index mismatch');
+    require(count === 911 && hdr.length === 12 + count * 8, 'Final unwind index mismatch');
     let previous = [-1, -1];
     for (let i = 0; i < count; i++) {
       const pc = h.address + hv.getInt32(12 + i * 8, true), fde = h.address + hv.getInt32(16 + i * 8, true);
@@ -165,7 +165,7 @@ globalThis.PX = (() => {
       require(cie && length >= 12 && fde + 4 + length <= app.length && fde + 8 + delta === pc, 'Indexed FDE target or extent mismatch');
       require(layout.programs.some(p => p.type === 1 && (p.flags & 1) && p.address <= pc && pc + extent <= p.address + p.fileSize), 'FDE code is outside executable mapping');
     }
-    require(av.getUint32(0x1f4e3, true) === 0x40139222 && app[0x250e2] === 2 && app[0x250ef] === 2, 'DSP/updater revision mismatch');
+    require(av.getUint32(0x1f4e3, true) === 0x40139228 && app[0x250e2] === 2 && app[0x250ef] === 8, 'DSP/updater revision mismatch');
     require(output.length === FINAL_SIZE && await sha(output) === FINAL_SHA256, 'Final update identity mismatch');
     return {factory_identity: 'PASS', record_checksums: 'PASS', final_identity: 'PASS', FPGA_unchanged: 'PASS',
       changed_byte_ownership: 'PASS', ELF_added_sections_and_loads: 'PASS', indexed_FDEs: count, revision_headers_and_gates: 'PASS'};
@@ -178,12 +178,12 @@ globalThis.PX = (() => {
     const app = await component(old[0].payload, factory, recipe.components[0]);
     const dsp = await component(old[2].payload, factory, recipe.components[1]);
     function record(original, payload) {
-      const header = original.header.slice(); header.set([2, 2, 2, 2, 2], 2); view(header).setUint32(8, payload.length, false);
+      const header = original.header.slice(); header.set([2, 2, 2, 2, 8], 2); view(header).setUint32(8, payload.length, false);
       const trailer = original.trailer.slice(); if (original.kind === 1) view(trailer).setUint16(0, sum16(payload), true);
       return {...original, header, payload, trailer};
     }
     const output = serialize([record(old[0], app), old[1], record(old[2], dsp)]);
-    progress('Verifying checksums, ownership, ELF and all 910 unwind entries…');
+    progress('Verifying checksums, ownership, ELF and all 911 unwind entries…');
     const checks = await validateOutput(factory, output, recipe);
     return {output, report: {status: 'PASS', size: output.length, sha256: FINAL_SHA256, checks,
       recipe_sha256: globalThis.PX_RECIPE_SHA256, engine: 'JavaScript guarded write recipe', hardware: 'NOT VERIFIED'}};

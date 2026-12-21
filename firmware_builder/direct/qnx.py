@@ -7,7 +7,7 @@ from core import Component, Write, sha
 from helpers import link_helpers
 from final_helpers import final_b5
 from remaining_helpers import remaining_helpers
-from sources import b5_assembly,b8_assembly
+from sources import sample_fade_hooks,sample_completion_hooks
 
 HERE=Path(__file__).resolve().parent
 FMT='<IIQQQQIIQQ'
@@ -46,7 +46,7 @@ def build(factory,cache):
             if p[0]==1 and p[3]<=va and va+size<=p[3]+p[5]:return p[2]+va-p[3]
         raise ValueError('Unmapped original QNX hook')
     initial,b8=link_helpers(cache);b5=final_b5(cache,initial);remaining=remaining_helpers(cache)
-    document=json.loads((HERE/'b1_recipe.json').read_text());recipe=document['recipe']
+    document=json.loads((HERE/'voice_stealing.json').read_text());recipe=document['recipe']
     original_index=next(p for p in programs if p[0]==0x6474e550)
     frame,basepairs=decode(factory[original_index[2]:original_index[2]+original_index[5]],original_index[3])
     for pair in document['index_recipe']['remove']:basepairs.remove(tuple(pair))
@@ -56,7 +56,7 @@ def build(factory,cache):
     b5pairs=basepairs+frames(initial.frames,0xf4000)
     b8pairs=b5pairs+frames(b8.frames,0xfa000)
     finalpairs=basepairs+frames(b5.frames,0xf4000)+frames(b8.frames,0xfa000)+frames(remaining.frames,0x102000)
-    if (len(basepairs),len(b5pairs),len(b8pairs),len(finalpairs))!=(839,863,870,910):raise ValueError('Unwind ownership count mismatch')
+    if (len(basepairs),len(b5pairs),len(b8pairs),len(finalpairs))!=(839,863,870,911):raise ValueError('Unwind ownership count mismatch')
     hdr=index(finalpairs,0x103000,frame)
     # Logical B1 section descriptors, followed by retained B5/B8 table artifacts.
     sec('.rodata')[5]-=8
@@ -93,6 +93,9 @@ def build(factory,cache):
         data=bytes.fromhex(span['replacement_hex'])
         if sha(factory[off:off+len(data)])!=span['expected_sha256']:raise ValueError('B1 factory guard failed')
         put(off,data,'B1 '+span['reason'])
+    if sha(factory[0x583f0:0x58410])!='d07c59e2fb16d1ba9308471f35b26e124cb8d091fb609b4e9ebaabe4f7503e65':raise ValueError('Quick-release vector factory guard failed')
+    r=S.unpack('<f',S.pack('<f',0.907))[0];r2=S.unpack('<f',S.pack('<f',r*r))[0];r3=S.unpack('<f',S.pack('<f',r2*r))[0];r4=S.unpack('<f',S.pack('<f',r3*r))[0]
+    put(0x583f0,S.pack('<8f',r,r2,r3,r4,r4,r4,r4,r4),'B1 quick-release 0.907 (3-block fade)')
     put(0x91590,index(basepairs,0x91590,frame),'B1 index generated from factory entries')
     # All extension bytes have one final owner, including zero padding.
     artifacts=[(0xf1000,b5.code,'B5 final helpers'),(0xf4000,b5.frames+b'\0'*4,'B5 final frames'),
@@ -107,7 +110,7 @@ def build(factory,cache):
         if off<end:raise ValueError('QNX artifact overlap')
         if off>end:put(end,bytes(off-end),'Explicit layout padding')
         put(off,data,owner);end=off+len(data)
-    for prefix,module,result in [('b5',b5_assembly,b5),('b8',b8_assembly,b8)]:
+    for prefix,module,result in [('b5',sample_fade_hooks,b5),('b8',sample_completion_hooks,b8)]:
         for name,site,guard,continuation,cfa in module.JUMPS:hook(site,guard['size'],result.symbols[prefix+'_hook_'+name],prefix+' '+name)
         for name,site,target,event in module.CALLS:hook(site,5,result.symbols[prefix+'_wrap_'+name],prefix+' call '+name,True)
     for site,value in [(0x3d010,0x4c00),(0x3d0fc,0x1c8),(0x3d11a,0x1c8)]:put(offset(site,5),b'\xbf'+S.pack('<I',value),'Final helper allocation')

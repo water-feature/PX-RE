@@ -1,0 +1,14 @@
+--- a/fs/vboxsf/dir.c
++++ b/fs/vboxsf/dir.c
+@@ -396,8 +396,10 @@
+ 	struct shfl_string *old_path, *new_path;
+ 	int err;
+ 
+-	if (flags)
++	if (flags & ~RENAME_NOREPLACE)
+ 		return -EINVAL;
++	if (flags & RENAME_NOREPLACE)
++		shfl_flags &= ~SHFL_RENAME_REPLACE_IF_EXISTS;
+ 
+ 	old_path = vboxsf_path_from_dentry(sbi, old_dentry);
+ 	if (IS_ERR(old_path))

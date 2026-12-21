@@ -10,14 +10,13 @@ patched image is distributed. Source and browser additions follow the root
 
 This is a data-driven JavaScript port of the fixed-release direct patcher, not a
 Python interpreter in the browser. The Python linker, MIPS encoder and source
-generators are evaluated at recipe-generation time. Their 411 guarded final
+generators are evaluated at recipe-generation time. Their 1,415 guarded final
 writes, source provenance and ownership receipts are preserved in `recipe.js`.
 The JavaScript runtime executes that recipe against the exact verified stock
 input. It does not reproduce the compiler-object linker in JavaScript.
 
 `tools/build_browser_recipe.py` invokes the unmodified direct builder, including
-its cache/source pins and full final validation, and captures its `Component`
-writes. Each generated write is encoded with three operations:
+its cache/source pins and full final validation, and reads the final writes from its verified ownership report. Each generated write is encoded with three operations:
 
 - `copy`: copy matching bytes from the user's whole verified factory update.
 - `zero`: fill a generated padding span with zeros.
@@ -43,7 +42,7 @@ site's trusted scripts. The independent documented final hash remains important.
   non-overlapping writes and complete extension coverage.
 - Unchanged FPGA, final revision headers, ELF section/program boundaries,
   added-section overlap/readability and load/memory sizes.
-- All 910 sorted unwind-index entries, their FDE targets/extents and executable
+- All 911 sorted unwind-index entries, their FDE targets/extents and executable
   mappings, plus DSP/updater revision gates.
 - Exact final size and SHA-256 before any download link is created.
 
@@ -79,7 +78,7 @@ copy verification are documented in the [main guide](../README.md).
 
 ## Regenerate and verify privately
 
-Use Python 3.11+ and keep the factory file outside the repository. These commands
+Use the [verified compiler environment](../firmware_builder/README.md) and keep the factory file outside the repository. These commands
 never publish firmware:
 
 ```sh
@@ -134,3 +133,5 @@ tests, uploads only this directory, then deploys it when explicitly run from Act
 
 Deployment is prepared, not enabled or published by this change. See GitHub's
 [custom-workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+The archived verification receipt covers the earlier 910-entry build. The corrected build has 911 unwind entries.

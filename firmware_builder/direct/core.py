@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import hashlib
 
 FACTORY_SHA256 = 'a4b304b3bb48ca933ae63c99c0098698c497ebfc7c38ab2a823b5e0df4919fa9'
-FINAL_SHA256 = '488444589607a1b4e793a8d8f79a67c5bd50773b722c302e6d80bc1db77b4b7c'
+FINAL_SHA256 = '5cb2f1ab837dc56b370d35af2024d0742324cbc88d6ebdbf70a96e12a2874211'
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()

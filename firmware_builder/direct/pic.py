@@ -6,7 +6,7 @@ import struct
 from core import Component, Write, sha
 from mips import R, emit, encode, assemble_lines
 from pic_stretch import writes as stretch_writes, PIC_SHA256, BASE
-from sources import b7_pic
+from sources import endpoint_edits
 
 HERE=Path(__file__).resolve().parent
 
@@ -75,7 +75,7 @@ def build(factory,cache):
     # B3 SysEx matcher. Revision words are owned by final metadata below.
     block(BASE+0x1200,[('raw',w) for w in (0x90a30005,0x386300f0,0x10600003,0x00001021,0x0f417b93,0x90a40004,0x0b40a56e,0)],'B3 matcher')
     word(BASE+0x295b0,encode(BASE+0x295b0,('j',BASE+0x1200)),'B3 matcher hook')
-    for pc,row in {**b7_pic.BLOCKS,**b7_pic.OVERLAY}.items():
+    for pc,row in {**endpoint_edits.BLOCKS,**endpoint_edits.OVERLAY}.items():
         if pc==BASE+0x1224:continue # Final owner is B6 center/window hook.
         word(pc,encode(pc,row),'B7 window helper/hook')
     rows=recipes['b6_rows']; labels={};pc=BASE+0xc00;body=[]

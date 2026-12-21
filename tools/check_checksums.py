@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-GUIDES={'readme.md','contributing.md','firmware_map.md','recovery.md'}
+GUIDES={'readme.md','contributing.md','architecture.md','recovery.md'}
 
 def verify_inventory(path):
     seen=set();checked=0
@@ -27,8 +27,7 @@ def verify_inventory(path):
 
 def main():
     inventories=[ROOT/'SHA256SUMS']
-    for directory in ('PX patch history','SSD expansion'):
-        inventories.extend(sorted((ROOT/directory).rglob('SHA256SUMS')))
+    inventories.append(ROOT/'SSD expansion'/'SHA256SUMS')
     count=sum(verify_inventory(path) for path in inventories)
     print(f'PASS: {len(inventories)} inventories, {count} source/evidence checks (routine guides excluded)')
 

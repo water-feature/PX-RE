@@ -1,19 +1,29 @@
-# Firmware builders
+# Build the combined update
 
-The two build workflows live in separate folders:
+Run from the repository root with Python 3.11 or newer and Clang on your PATH. The verified build used Python 3.13.7 and Apple Clang 17.0.0 (clang-1700.0.13.5) on macOS. Compiler differences may change the output. The builder rejects any result that differs from the pinned release.
 
-- [Direct builder](direct/README.md): the default used by the [direct firmware patcher](patch_prophet_x.py). Requires Python 3.11+ and runs on Windows, macOS and Linux. Generates the final firmware from your factory input, authored recipes and pinned redacted objects.
-- [Source rebuild](source_rebuild/README.md): compiles the feature sources and rebuilds the historical chain for inspection. Uses the documented macOS compiler toolchain and can retain intermediate packages and validation reports.
+```sh
+python3 firmware_builder/patch.py /path/to/PxUpdate_V2.2.2.0.0.bin -o /path/to/PxUpdate_V2.2.2.2.8.bin
+```
 
-Both workflows require the exact factory update and check the same final firmware size and SHA-256. Commands and input/output hashes are in the [main guide](../README.md).
+Use a new output path. The builder saves the update and a JSON report alongside it. Verify the [size and hash](../README.md#independently-verify-the-saved-file) before use. Keep the generated files private.
 
 ## Directory map
 
-| Location | Purpose |
-|---|---|
-| `firmware_builder/patch_prophet_x.py` | Patcher launcher |
-| `firmware_builder/direct/` | Default patcher, source generators, redacted object cache, linker and final checks |
-| `firmware_builder/source_rebuild/` | Compiler orchestrator, stage wrappers, container inspection tool, follow-up sources and historical rebuild receipt |
-| `PX patch history/` | Feature implementations, research and test evidence; selected files are inputs to the source rebuild |
+- [build.py](direct/build.py) checks the input, assembles the components and verifies the final container.
+- [qnx.py](direct/qnx.py) and [pic.py](direct/pic.py) generate the application and controller changes.
+- [release.py](direct/release.py) integrates [preset browsing](direct/browsing.py), compact display initialisation and the waveform display. It records the final writes relative to the factory input.
+- [waveform.py](direct/waveform.py) links the [sender](direct/waveform_qnx.c) and [hooks](direct/waveform_hooks.s). [waveform_pic.py](direct/waveform_pic.py) generates the receiver and display routines.
+- [Object provenance](direct/IMPLEMENTATION.md) describes the 15 cached helper objects. This build compiles the waveform code and reuses the pinned objects for earlier helpers. It does not recompile every helper from source.
+- [Browser recipe](../website/README.md) explains how to regenerate the browser patcher.
 
-The [source rebuild directory map](source_rebuild/README.md#directory-map) describes its feature inputs in detail. Recovery and SSD tools are documented in the [recovery guide](../RECOVERY.md) and [SSD expansion guide](../SSD%20expansion/README.md).
+## Verification
+
+```sh
+python3 -m unittest discover -s tests
+python3 tools/check_browser_recipe.py
+python3 tools/check_waveform.py
+python3 tools/check_sender.py /path/to/PxUpdate_V2.2.2.2.8.bin
+```
+
+The last two checks require Unicorn 2.1.4 and a host C compiler. They exercise waveform processing, emulated PIC instructions and queue scheduling. Hardware testing remains a separate step.

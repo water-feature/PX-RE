@@ -132,11 +132,17 @@ def build(input_path, output, assembler, linker):
     low_chunks=(offset+32767)//32768
     loader_path=Path(__file__).with_name('bootloader.S')
     loader=loader_path.read_text().replace('mov $715,%bp',f'mov ${chunks},%bp').replace('mov $6,%bp',f'mov ${low_chunks},%bp')
-    with tempfile.TemporaryDirectory() as tmp:
-        root=Path(tmp);(root/'loader.S').write_text(loader)
-        subprocess.run([assembler,'--32','-o',str(root/'loader.o'),str(root/'loader.S')],check=True)
-        subprocess.run([linker,'-m','elf_i386','-Ttext','0x7c00','--oformat','binary','-o',str(root/'loader.bin'),str(root/'loader.o')],check=True)
-        boot=(root/'loader.bin').read_bytes()
+    if assembler is None and linker is None:
+        # This 512-byte BIOS loader is compiled from the adjacent open-source
+        # assembly, not extracted from the owner's QNX image. The complete
+        # generated disk must still match DISK_SHA256 below.
+        boot=loader_path.with_suffix('.bin').read_bytes()
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'loader.S').write_text(loader)
+            subprocess.run([assembler,'--32','-o',str(root/'loader.o'),str(root/'loader.S')],check=True)
+            subprocess.run([linker,'-m','elf_i386','-Ttext','0x7c00','--oformat','binary','-o',str(root/'loader.bin'),str(root/'loader.o')],check=True)
+            boot=(root/'loader.bin').read_bytes()
     if len(boot)!=512 or boot[-2:]!=b'\x55\xaa':raise ValueError('invalid boot sector')
     disk=boot+payload+bytes(chunks*32768-len(payload))
     if hashlib.sha256(disk).hexdigest()!=DISK_SHA256:raise ValueError('rebuilt disk differs from tested reference')

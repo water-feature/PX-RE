@@ -15,7 +15,8 @@ from browser_sources import source_paths
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'firmware_builder/direct'))
 from build import build
-from core import Component, FACTORY_SHA256, FINAL_SHA256, sha
+from px_container import parse
+from core import FACTORY_SHA256, FINAL_SHA256, sha
 
 
 def main():
@@ -24,19 +25,8 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     factory = args.factory.read_bytes()
-    captured = {}
-    original_render = Component.render
-
-    def capture(component):
-        result = original_render(component)
-        captured[component.name] = component
-        return result
-
-    Component.render = capture
-    try:
-        output, report = build(factory, ROOT / 'firmware_builder/direct/cache')
-    finally:
-        Component.render = original_render
+    output, report = build(factory, ROOT / 'firmware_builder/direct/cache')
+    original, final = parse(factory), parse(output)
 
     # Index every 8-byte factory sequence. Greedy copies remove factory-derived
     # tables and code from the published recipe, including relocated sequences.
@@ -75,14 +65,16 @@ def main():
         return ops
 
     components = []
-    for name in ('QNX', 'PIC'):
-        component = captured[name]
+    for index, name in ((0, 'QNX'), (2, 'PIC')):
+        before, after = original[index].payload, final[index].payload
         writes = []
-        for write, receipt in zip(sorted(component.writes, key=lambda w: w.offset), component.receipt()):
-            writes.append({**receipt, 'source': write.source, 'ops': encode(write.data)})
-        components.append({'name': name, 'factory_size': len(component.factory),
-                           'factory_sha256': sha(component.factory),
-                           'final_size': component.final_size, 'writes': writes})
+        for receipt in report['ownership'][name]:
+            start = receipt['offset']
+            data = after[start:start + receipt['size']]
+            writes.append({**receipt, 'ops': encode(data)})
+        components.append({'name': name, 'factory_size': len(before),
+                           'factory_sha256': sha(before),
+                           'final_size': len(after), 'writes': writes})
     # Pin all generator inputs, not just the historical cache manifest.
     sources = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in source_paths(ROOT)}
     recipe = {'format': 1, 'factory_sha256': FACTORY_SHA256, 'factory_size': len(factory),

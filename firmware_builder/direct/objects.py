@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from core import FACTORY_SHA256, sha
 
-MANIFEST_SHA256 = 'b30faf7b0d64e3eb5cda6a7d49b8d0d41596e0f8b75356136419d3a0dea741cc'
+MANIFEST_SHA256 = '3ccebc47fead128e5e38cbcc43ec040ce802ffb27322e37910309ac1a67f7f85'
 
 class Objects:
     def __init__(self, cache, factory):

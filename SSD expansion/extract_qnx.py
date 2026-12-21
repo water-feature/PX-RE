@@ -7,8 +7,9 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "firmware_builder" / "source_rebuild"))
-from container import FACTORY_SHA256, FINAL_SHA256, elf_layout, parse, sha256
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "firmware_builder" / "direct"))
+from core import FACTORY_SHA256, FINAL_SHA256
+from px_container import elf_layout, parse, sha256
 
 
 def extract(data: bytes, expected_sha256: str | None = None) -> bytes:
@@ -18,7 +19,12 @@ def extract(data: bytes, expected_sha256: str | None = None) -> bytes:
             raise ValueError("Expected SHA-256 must contain 64 hexadecimal digits")
         accepted = {expected_sha256}
     else:
-        accepted = {FACTORY_SHA256, FINAL_SHA256}
+        accepted = {
+            FACTORY_SHA256, FINAL_SHA256,
+            # Preserve recovery support for both earlier 2.2.2.2.2 variants.
+            "488444589607a1b4e793a8d8f79a67c5bd50773b722c302e6d80bc1db77b4b7c",
+            "329c4b4a24be4074b61cdc0e854809a3533989e67b98ae27a1736e4da0dcf80a",
+        }
     if actual not in accepted:
         raise ValueError("Update SHA-256 mismatch or unrecognised update. For another known-good "
                          "update, supply its independently verified --expected-sha256.")

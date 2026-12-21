@@ -30,9 +30,9 @@ def encode(pc,row,labels=None):
     if op in arithmetic: return R[a[1]]<<21|R[a[2]]<<16|R[a[0]]<<11|arithmetic[op]
     if op in ('addiu','sltiu','andi','ori','xori'):
         return {'addiu':9,'sltiu':11,'andi':12,'ori':13,'xori':14}[op]<<26|R[a[1]]<<21|R[a[0]]<<16|immediate(a[2],op in ('addiu','sltiu'))
-    if op in ('lw','sw','lhu','sh','lbu','sb'):
+    if op in ('lw','sw','lh','lhu','sh','lbu','sb'):
         dst,base,value = a if isinstance(a[1],str) else (a[0],a[2],a[1])
-        return {'lw':35,'sw':43,'lhu':37,'sh':41,'lbu':36,'sb':40}[op]<<26|R[base]<<21|R[dst]<<16|immediate(value)
+        return {'lw':35,'sw':43,'lh':33,'lhu':37,'sh':41,'lbu':36,'sb':40}[op]<<26|R[base]<<21|R[dst]<<16|immediate(value)
     if op in ('j','jal'):
         target = labels.get(a[0],a[0])
         if not isinstance(target,int) or target%4 or target>>28 != (pc+4)>>28:
@@ -43,6 +43,11 @@ def encode(pc,row,labels=None):
         if not isinstance(target,int) or target%4: raise ValueError('Invalid MIPS branch target')
         displacement = immediate((target-pc-4)//4)
         return {'beq':4,'bne':5,'beql':20,'bnel':21}[op]<<26|R[a[0]]<<21|R[a[1]]<<16|displacement
+    if op=='bltz':
+        target=labels.get(a[1],a[1])
+        if not isinstance(target,int) or target%4:raise ValueError('Invalid MIPS branch target')
+        displacement=immediate((target-pc-4)//4)
+        return 1<<26|R[a[0]]<<21|displacement
     if op=='jr': return R[a[0]]<<21|8
     if op=='jalr': return R[a[0]]<<21|31<<11|9
     if op=='label_hi': return encode(pc,('lui',a[0],labels[a[1]]>>16))
@@ -67,7 +72,7 @@ def assemble_lines(lines,base,labels=None):
     for line in rows:
         op,*tail=line.split(None,1)
         args=tail[0].split(',') if tail else []
-        if op in ('lw','sw','lhu','sh','lbu','sb') and len(args)==2 and '(' in args[1]:
+        if op in ('lw','sw','lh','lhu','sh','lbu','sb') and len(args)==2 and '(' in args[1]:
             immediate,register=args[1][:-1].split('(')
             args=[args[0],register,immediate]
         values=[]
