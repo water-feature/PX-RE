@@ -27,43 +27,22 @@
     <div id="downloads" aria-label="Verified downloads"></div>
     <noscript>JavaScript is required. You can also use the <a href="https://github.com/water-feature/PX-RE/blob/main/firmware_builder/README.md">local builder</a>.</noscript>
     <details>
-      <summary>Full changelog</summary>
-      <dl>
-        <dt>2.2.2.2.8 <time>2026-12-21</time></dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/waveform.md">OLED sample waveform</a> - display waveform of last-played sample on currently-selected instrument. <br>Bugfixes:<br><a href="https://github.com/water-feature/PX-RE/blob/main/features/stretch.md#corrections-included-in-22227">stretch activation and linked velocity edits</a><br><a href="https://github.com/water-feature/PX-RE/blob/main/features/voice-stealing.md#faster-quick-release-in-22228">Faster voice-steal fade</a></dd>
-        <dt>2.2.2.2.5</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md#full-main-revision-in-the-global-menu">Full Main version display</a> - small tweak to display full 'main' version number</dd>
-        <dt>2.2.2.2.4</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md#reclaimed-pic-flash">Reclaimed controller flash</a> - compacted display startup data to reclaim 98kb of flash space</dd>
-        <dt>2.2.2.2.3</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/preset-browsing.md">Preset scheduling</a> - further tweaks to speed up preset browsing.</dd>
-        <dt>2.2.2.2.2 <time>2026-10-11</time></dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/loop-sync.md">Shorter loop divisions</a> - Added 1/32 and 1/64 loop sync divisions.</dd>
-        <dt>2.2.2.2.0</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/instrument-selection.md">Type encoder</a> - changing Type selects the second instrument entry when available, skipping the blank first entry.</dd>
-        <dt>2.2.2.1.15</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/window-scrolling.md">Loop scrolling</a> - reduced clicks when scrolling across loop boundaries. Still not perfect!</dd>
-        <dt>2.2.2.1.8</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/stretch.md">Stretch velocity</a> - Stretch selects the held note’s velocity layer and allows menu changes.</dd>
-        <dt>2.2.2.1.4</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/encoders.md">Encoder acceleration</a> - fast turns no longer skip ahead through menu values. Sample controls remain accelerated.</dd>
-        <dt>2.2.2.1.2</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/preset-browsing.md">Preset browsing</a> - reduced display lag when browsing presets.</dd>
-        <dt>2.2.2.0.9</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/center-moves-window.md">Center moves window</a> - turning Center past either edge shifts Start and End together.</dd>
-        <dt>2.2.2.0.8</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/endpoint-editing.md">Linked layer editing</a> - protected the sample window when editing both layers. Moving Start or End can push Center.</dd>
-        <dt>2.2.2.0.6</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/sample-tail.md">Sample tail bug fix</a> - extending End after playback finishes no longer retriggers the sample tail.</dd>
-        <dt>2.2.2.0.5</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/sample-end-fade.md">Sample-end fade</a> - reduce clicks by adding a 5 ms fade at the end of unlooped samples, including reverse playback</dd>
-        <dt>2.2.2.0.3</dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/sysex.md">SysEx bug fix</a> — synth no longer has to be set to channel 2 to receive sysex</dd>
-        <dt>2.2.2.0.2 <time>2026-10-03</time></dt>
-        <dd><a href="https://github.com/water-feature/PX-RE/blob/main/features/voice-stealing.md">Voice stealing bug fix</a> - voice stealing now respects the amp envelope attack, reducing clicks on retrigger.</dd>
-        <dt>2.2.2.0.0 <time>2022-02-02</time></dt>
-        <dd>Factory firmware — Sequential’s original update is the input for the patcher.</dd>
-      </dl>
+      <summary>What’s changed</summary>
+      <ul>
+        <li>waveform display for last-played note</li>
+        <li>clicks and pops reduced throughout sample engine</li>
+        <li>voice stealing no longer ignores amp envelope</li>
+        <li>extending End after playback finishes no longer retriggers the sample tail</li>
+        <li>turning Center can now move the sample window</li>
+        <li>Start/End no longer blocked by Center</li>
+        <li>Stretch now allows you to select a velocity layer</li>
+        <li>smaller loop sync divisions down to 1/32 and 1/64</li>
+        <li>browsing instrument type now skips the blank first entry</li>
+        <li>faster preset browsing</li>
+        <li>removed encoder acceleration except in sample controls</li>
+        <li>fixed channel 2 sysex receive bug</li>
+      </ul>
+      <p><a href="https://github.com/water-feature/PX-RE#firmware-changelog">Full changelog</a></p>
     </details>
   </section>
   <hr>
