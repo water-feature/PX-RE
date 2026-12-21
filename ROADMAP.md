@@ -5,26 +5,24 @@ These are proposals. Priorities can change as we test feasibility on the instrum
 ## In progress
 
 - **Free-Running Looped Samples**
-  - Option for looped samples to run continuously rather than retriggering from the start on every keypress (eliminates unison phase thump on short/looped samples).
+  - Option for looped samples to run continuously rather than retriggering from the start on every keypress. (where to put the UI toggle?)
 
 - **Sample Fine-Tuning / Slop Scaling Fix**
-  - Fix overly coarse pitch modulation scaling on sample oscillators in the mod matrix and Slop (currently even minimal modulation detunes samples too aggressively).
+  - Fix overly coarse pitch modulation scaling on sample oscillators in the mod matrix and Slop 
 
 - **Patch Name Visibility (Save & Compare)**
   - Show the existing patch name in the destination slot when saving (so you aren't "flying blind").
-  - Show the patch name when Compare mode is active.
 
 ## Planned
 
 - **Vintage Knob & Slop Overhaul** 
   - Per-voice component tolerance offsets (pitch, filter cutoff, VCA level, envelope A/D/R) rather than continuous LFO wobble.
-  - Must affect **both digital oscillators and sample instruments**.
+  - Must affect both digital oscillators and sample instruments.
   - Candidate placement: `VCA > Vol/Pan` tab, Soft Knob 3 (`NRPN 394`, `0–100`, default `0`, Layer A/B independent, live effect).
-  - Expose **Voice Number** as a mod matrix source (covers custom per-voice routing without needing split Vintage targets).
-  - *Resolved (`Slop 3` / `Slop 4`):* The PX has 4 independent per-voice slop generators (`Slop Osc 1`, `Slop Osc 2`, `Slop 3`, `Slop 4`). `Slop Osc 1/2` are hard-wired to Osc 1/2 pitch via the `Osc Slop` knob; `Slop 3` and `Slop 4` are two extra unlinked per-voice drift generators available only as mod matrix sources (for routing to filter, envelopes, sample start, or `Inst 1/2 Freq`). Their scaling into `Inst 1/2 Freq` is way too coarse (even amount `1` is too strong; `>2` goes wildly out of tune) because there is no `Inst Fine Tune` mod destination.
+  - Expose Voice Number as a mod matrix source for custom slop tuning
 
 
-- **Arpeggiator & Sequencer Gate Length**
+- **Arpeggiator & Sequencer Gate Length** - copy Kevin's suggestion:
   - Default arpeggiator note length to `100%` of the step (stock is `50%`).
   - Add per-program parameters on the Arpeggiator `BPM/Div` tab (Layer A/B independent, saved per program):
     - **Soft Knob 3 — Arp Gate** (`10–100%`, default `100%`, `1%` per click, NRPN `10–100` where `0 = 100%`)
