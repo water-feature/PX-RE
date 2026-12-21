@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Community fixes for the Sequential Prophet X. Patch your stock firmware locally in your browser, or read the SSD expansion and recovery guides.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>PX-RE — Prophet X community firmware</title>
+  <meta name="description" content="Prophet X community firmware patcher (2.2.2.0.0 to 2.2.2.2.8). Runs locally in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'none'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PX-RE 2.2.2.2.8</title>
   <link rel="stylesheet" href="style.css">
   <script src="recipe-pin.js" defer></script>
   <script src="recipe.js" defer></script>
@@ -14,68 +14,68 @@
 </head>
 <body>
 <main>
-  <h1>PX-RE</h1>
-  <p>Community firmware fixes and SSD resources for the Sequential Prophet X.</p>
-  <nav aria-label="Page sections"><a href="#firmware">Patch firmware</a> · <a href="#instructions">Installation</a> · <a href="#ssd">SSD expansion</a> · <a href="#documentation">Documentation</a></nav>
-  <hr>
-  <section id="firmware" aria-labelledby="firmware-heading">
-    <h2 id="firmware-heading">Create patched firmware</h2>
-    <p>Select factory <code>PxUpdate_V2.2.2.0.0.bin</code> and generate a patched update file with the changes listed below. All processing happens locally. Before installing, read the <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery guide</a> and back up your SSD. Install at your own risk and keep generated firmware private.</p>
-    <p><label for="firmware-file">Stock firmware file:</label><br><input type="file" id="firmware-file" accept=".bin" aria-describedby="firmware-status"></p>
-    <button type="button" id="firmware-create" disabled>Create patched firmware</button>
-    <p id="firmware-status" role="status" aria-live="polite">No file selected.</p>
+  <header>
+    <h1>PX-RE <span>2.2.2.2.8</span></h1>
+    <p>Unofficial Prophet X firmware patcher. Runs locally in your browser.</p>
+  </header>
+
+  <figure>
+    <img src="banner.jpg" alt="Prophet X OLED displaying the sample waveform view" width="1600" height="336">
+  </figure>
+
+  <fieldset>
+    <legend>Before you begin</legend>
+    <p>Ensure you have a midi interface available for sysex <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery</a>. Rolling back to stock firmware is possible.</p>
+    <p>Use the <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">PX SSD tool</a> to back up your SSD. It can also clone the image to a larger SSD, giving you more space for user samples.</p>
+    <p>Understand the risks! This is all hardware tested on my machine, and I've successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.</p>
+  </fieldset>
+
+  <fieldset id="firmware">
+    <legend>Patch</legend>
+    <div class="file-row">
+      <input type="file" id="firmware-file" class="sr-only" accept=".bin" aria-describedby="firmware-status">
+      <label for="firmware-file" class="file-btn">Choose factory firmware</label>
+      <span class="expected-file">(<a href="https://sequential.com/support/download/prophet-x-operating-system/">PxUpdate_V2.2.2.0.0.bin</a>)</span>
+    </div>
+    <p>
+      <button type="button" id="firmware-create" disabled>Patch firmware</button>
+    </p>
+    <p id="firmware-status" role="status" aria-live="polite"></p>
     <div id="downloads" aria-label="Verified downloads"></div>
-    <noscript>JavaScript is required. You can also use the <a href="https://github.com/water-feature/PX-RE/blob/main/firmware_builder/README.md">local builder</a>.</noscript>
-    <details>
-      <summary>What’s changed</summary>
-      <ul>
-        <li>waveform display for last-played note</li>
-        <li>clicks and pops reduced throughout sample engine</li>
-        <li>voice stealing no longer ignores amp envelope</li>
-        <li>extending End after playback finishes no longer retriggers the sample tail</li>
-        <li>turning Center can now move the sample window</li>
-        <li>Start/End no longer blocked by Center</li>
-        <li>Stretch now allows you to select a velocity layer</li>
-        <li>smaller loop sync divisions down to 1/32 and 1/64</li>
-        <li>browsing instrument type now skips the blank first entry</li>
-        <li>faster preset browsing</li>
-        <li>removed encoder acceleration except in sample controls</li>
-        <li>fixed channel 2 sysex receive bug</li>
-      </ul>
-      <p><a href="https://github.com/water-feature/PX-RE#firmware-changelog">Full changelog</a></p>
-    </details>
-  </section>
-  <hr>
-  <section id="instructions" aria-labelledby="instructions-heading">
-    <h2 id="instructions-heading">Install the patched firmware</h2>
-    <ol>
-      <li>Keep a verified SSD backup and read the <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery guide</a>.</li>
-      <li>Obtain the original <a href="https://sequential.com/support/download/prophet-x-operating-system/">Sequential 2.2.2.0.0 firmware</a>, select it above, then create and download the verified update.</li>
-      <li>Copy the update to your USB update drive. Keep its exact name: <code>PxUpdate_V2.2.2.2.8.bin</code>.</li>
-      <li><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md#exact-package-layout">Independently verify the size and SHA-256</a> of the copy on the USB drive using the values below.</li>
-      <li>Follow <a href="https://sequential.com/updating-prophet-x-os/">Sequential’s Prophet X update procedure</a>.</li>
-    </ol>
-    <p>Expected output: <strong>3,197,128 bytes</strong><br>SHA-256: <code class="hash">5cb2f1ab837dc56b370d35af2024d0742324cbc88d6ebdbf70a96e12a2874211</code></p>
-  </section>
-  <hr>
-  <section id="ssd" aria-labelledby="ssd-heading">
-    <h2 id="ssd-heading">SSD expansion</h2>
-    <p>Follow the <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">SSD expansion guide</a> to back up or expand your SSD. No firmware patch is required.</p>
-  </section>
-  <hr>
-  <section id="documentation" aria-labelledby="documentation-heading">
-    <h2 id="documentation-heading">Documentation and source</h2>
-    <ul>
-      <li><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md">Hardware &amp; firmware architecture</a></li>
-      <li><a href="https://github.com/water-feature/PX-RE">PX-RE repository and Python patcher</a></li>
-      <li><a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">Recovery guide</a></li>
-      <li><a href="https://github.com/water-feature/PX-RE/blob/main/CONTRIBUTING.md">Contributing and reporting bugs</a></li>
-      <li><a href="https://github.com/water-feature/PX-RE/archive/refs/heads/main.zip">Download source for offline use</a> — extract, then open <code>website/index.html</code> in a current browser.</li>
+    <noscript>JavaScript required, or use the <a href="https://github.com/water-feature/PX-RE/blob/main/firmware_builder/README.md">Python builder</a>.</noscript>
+  </fieldset>
+
+  <fieldset id="changes">
+    <legend>What’s changed</legend>
+    <ul class="plain-list">
+      <li>Waveform display for last-played note</li>
+      <li>Clicks and pops reduced throughout sample engine</li>
+      <li>Voice stealing no longer ignores amp envelope</li>
+      <li>Extending End after playback finishes no longer retriggers the sample tail</li>
+      <li>Turning Center can now move the sample window</li>
+      <li>Start/End no longer blocked by Center</li>
+      <li>Stretch now allows you to select a velocity layer</li>
+      <li>Smaller loop sync divisions down to 1/32 and 1/64</li>
+      <li>Browsing instrument type now skips the blank first entry</li>
+      <li>Faster preset browsing</li>
+      <li>Removed encoder acceleration except in sample controls</li>
+      <li>Fixed channel 2 SysEx receive bug</li>
     </ul>
-    <p>The patcher is static HTML, CSS and JavaScript. It needs no account, installation or build service. Use a current browser with Web Crypto support.</p>
-    <p><a href="https://github.com/water-feature/PX-RE/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/water-feature/PX-RE/blob/main/NOTICE">Provenance and notices</a></p>
-  </section>
-  <footer>Independent community project. Not affiliated with Sequential.</footer>
+    <p><a href="https://github.com/water-feature/PX-RE#firmware-changelog">Full changelog</a></p>
+  </fieldset>
+
+  <fieldset id="links">
+    <legend>Links</legend>
+    <ul class="plain-list">
+      <li><a href="https://github.com/water-feature/PX-RE">GitHub repo</a></li>
+      <li><a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">PX SSD Tool</a></li>
+      <li><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md">Architecture</a></li>
+      <li><a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">SysEx recovery guide</a></li>
+      <li><a href="https://github.com/water-feature/PX-RE/blob/main/CONTRIBUTING.md">Contributing</a></li>
+    </ul>
+  </fieldset>
+
+  <footer>Created by water-feature and various LLMs. Not affiliated with Sequential.</footer>
 </main>
 </body>
 </html>

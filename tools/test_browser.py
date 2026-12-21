@@ -152,7 +152,7 @@ def main():
                 receipt.update(private_parity='PASS', byte_identical=True, offline_byte_identical=True,
                                factory_unchanged=True, final_size=len(reference), final_sha256=sha(reference),
                                checks=js_report['checks'])
-            allowed = {'/index.html','/style.css','/recipe.js','/recipe-pin.js','/patcher.js','/ui.js','/worker.js','/favicon.ico'}
+            allowed = {'/index.html','/style.css','/banner.jpg','/recipe.js','/recipe-pin.js','/patcher.js','/ui.js','/worker.js','/favicon.ico'}
             assert all(method == 'GET' and url.startswith(base) and url[len(base):] in allowed for method,url in requests), requests
             assert not errors, errors
             receipt['network_check'] = 'PASS: only local static GET requests; no uploads or external requests'
