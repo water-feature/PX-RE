@@ -37,24 +37,6 @@
 3. Open the [browser patcher](https://water-feature.github.io/PX-RE/) and select that file. To build manually, use the python [firmware builder](https://github.com/water-feature/PX-RE/tree/main/firmware_builder).
 4. Copy `PxUpdate_V2.2.2.2.8.bin` to your update USB drive and follow [Sequential’s update instructions](https://sequential.com/updating-prophet-x-os/).
 
-The SSD tools work independently of the firmware patcher. Keep firmware files, extracted components and disk images private.
-
-## Independently verify the saved file
-
-Compare both the size and SHA-256 with these values. Renaming a file does not change its identity.
-
-| File | Bytes | SHA-256 |
-|---|---:|---|
-| Factory 2.2.2.0.0 | 3,099,064 | `a4b304b3bb48ca933ae63c99c0098698c497ebfc7c38ab2a823b5e0df4919fa9` |
-| Patched 2.2.2.2.8 | 3,197,128 | `5cb2f1ab837dc56b370d35af2024d0742324cbc88d6ebdbf70a96e12a2874211` |
-
-This command reads the saved file independently of the patcher. Replace the path with your output path; use `py -3` on Windows:
-
-```sh
-python3 -c "import hashlib,pathlib,sys; p=pathlib.Path(sys.argv[1]); b=p.read_bytes(); print('Bytes:',len(b)); print('SHA-256:',hashlib.sha256(b).hexdigest())" /path/to/private-workspace/PxUpdate_V2.2.2.2.8.bin
-```
-
-Require **both** final values to match before installation. Repeat the check on the copy placed on the update media. A mismatch means that copy is not the documented final package.
 
 ## Development
 
