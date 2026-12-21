@@ -34,7 +34,7 @@ python "SSD expansion\extract_qnx.py" "C:\path\to\PxUpdate.bin" -o "D:\PX_Recove
 
 On Linux or macOS, use `python3` and the corresponding host paths. The output must be a new file outside the repository. The command verifies the update identity, container checksums and x86-64 ELF structure, then prints the extracted application's size and SHA-256. It does not patch firmware or access the SSD.
 
-The default accepted inputs are the official 2.2.2.0.0 update, the two recorded 2.2.2.2.2 variants and the 2.2.2.2.8 update. For another known-good compatible update, add `--expected-sha256 HASH`, using an independently verified SHA-256 for that exact update. A matching hash and valid structure do not establish that an update boots correctly or is compatible with your installed PIC firmware.
+Use the official factory 2.2.2.0.0 update. For another known-good compatible update, add `--expected-sha256 HASH`, using an independently verified SHA-256 for that exact update. A matching hash and valid structure do not establish that an update boots correctly or is compatible with your installed PIC firmware.
 
 The extracted executable normally uses the **`.elf` extension**. Copy or save it to:
 

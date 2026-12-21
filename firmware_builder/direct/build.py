@@ -28,7 +28,7 @@ def validate(factory,output,receipts):
             if sha(before[lo:hi])!=row['factory_sha256'] or sha(after[lo:hi])!=row['generated_sha256']:raise ValueError('Ownership receipt hash mismatch')
             owned[lo:hi]=b'\x01'*(hi-lo)
         if any(not owned[i] for i in range(len(after)) if i>=len(before) or after[i]!=before[i]):raise ValueError('Unowned changed byte')
-        if new[i].header[2:7]!=bytes((2,2,2,2,8)):raise ValueError('Wrong final revision header')
+        if new[i].header[2:7]!=bytes((2,2,2,2,9)):raise ValueError('Wrong final revision header')
     app=new[0].payload;layout=elf_layout(app)
     for p in layout['programs']:
         if p['type']==1 and p['file_size']>p['memory_size']:raise ValueError('ELF load size exceeds memory size')
@@ -47,7 +47,7 @@ def validate(factory,output,receipts):
         length,cie,delta,extent=struct.unpack_from('<IIiI',app,fde)
         if not cie or length<12 or fde+4+length>len(app) or fde+8+delta!=pc:raise ValueError('Indexed FDE target or extent mismatch')
         if not any(p['type']==1 and p['flags']&1 and p['address']<=pc and pc+extent<=p['address']+p['file_size'] for p in layout['programs']):raise ValueError('FDE code is outside executable mapping')
-    if struct.unpack_from('<I',app,0x1f4e3)[0]!=0x40139228 or app[0x250e2]!=2 or app[0x250ef]!=8:raise ValueError('DSP/updater revision mismatch')
+    if struct.unpack_from('<I',app,0x1f4e3)[0]!=0x40139229 or app[0x250e2]!=2 or app[0x250ef]!=9:raise ValueError('DSP/updater revision mismatch')
     if len(output)!=3197128 or sha(output)!=FINAL_SHA256:raise ValueError('Final update identity mismatch')
     return {'factory_identity':'PASS','record_checksums':'PASS','final_identity':'PASS','FPGA_unchanged':'PASS',
             'changed_byte_ownership':'PASS','ELF_added_sections_and_loads':'PASS','indexed_FDEs':len(pairs),
@@ -68,7 +68,7 @@ def build(factory,cache_path,progress=lambda stage,seconds:None):
     app,ar,dsp,dr=integrate(old,app,ar,dsp,dr)
     stage('waveform and display integration')
     def record(original,payload):
-        header=bytearray(original.header);header[2:7]=bytes((2,2,2,2,8));header[8:12]=len(payload).to_bytes(4,'big')
+        header=bytearray(original.header);header[2:7]=bytes((2,2,2,2,9));header[8:12]=len(payload).to_bytes(4,'big')
         return Record(original.kind,0,bytes(header),payload,sum16(payload).to_bytes(2,'little') if original.kind==1 else original.trailer)
     result=serialize((record(old[0],app),old[1],record(old[2],dsp)))
     receipts={'QNX':ar,'PIC':dr};checks=validate(factory,result,receipts);stage('final container validation')
@@ -95,8 +95,8 @@ def main():
                         default=HERE.parent/'PxUpdate_V2.2.2.0.0.bin',
                         help='factory update (default: PxUpdate_V2.2.2.0.0.bin beside patch.py)')
     parser.add_argument('-o','--output',type=Path,
-                        default=HERE.parent/'PxUpdate_V2.2.2.2.8.bin',
-                        help='output update (default: PxUpdate_V2.2.2.2.8.bin beside patch.py)')
+                        default=HERE.parent/'PxUpdate_V2.2.2.2.9.bin',
+                        help='output update (default: PxUpdate_V2.2.2.2.9.bin beside patch.py)')
     args=parser.parse_args();report_path=args.output.with_suffix(args.output.suffix+'.report.json')
     if args.factory.resolve()==args.output.resolve():raise ValueError('Output must differ from factory input')
     if any(os.path.lexists(p) for p in (args.output,report_path)):raise FileExistsError('Output or report already exists')

@@ -98,7 +98,7 @@ class OutputTests(unittest.TestCase):
             builder=Path(directory)/'firmware_builder'
             direct=builder/'direct';direct.mkdir(parents=True)
             factory=builder/'PxUpdate_V2.2.2.0.0.bin';factory.write_bytes(b'factory')
-            output=builder/'PxUpdate_V2.2.2.2.8.bin'
+            output=builder/'PxUpdate_V2.2.2.2.9.bin'
             with patch('build.HERE',direct),patch('build.build',return_value=(b'final',{'sha256':sha(b'final')})) as generate,patch('sys.argv',['patch.py']),patch('builtins.print'):
                 main()
                 self.assertEqual(output.read_bytes(),b'final')

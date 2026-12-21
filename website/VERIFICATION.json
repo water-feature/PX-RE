@@ -28,7 +28,7 @@
   "offline_byte_identical": true,
   "factory_unchanged": true,
   "final_size": 3197128,
-  "final_sha256": "5cb2f1ab837dc56b370d35af2024d0742324cbc88d6ebdbf70a96e12a2874211",
+  "final_sha256": "4a3218dba9ee9c35be40efdf4168909e9411da868c6acf45b0f8d3a2b1b1cbe7",
   "checks": {
     "factory_identity": "PASS",
     "record_checksums": "PASS",

@@ -611,13 +611,13 @@ def build_all_pic_patches(pic_bytes):
     # Hook 3: 0x9D03AE90 (5-insn color=0xF setup) -> jal wf_pic_draw; nop; nop; nop; nop
     patches[HOOK_DRAW_VA] = struct.pack("<IIIII", JAL(dr_va), NOP(), NOP(), NOP(), NOP())
 
-    # Bump Main revision from the base implementation -> 2.2.2.2.8 (2 report thunks + Global menu string)
+    # Bump Main revision from the base implementation -> 2.2.2.2.9 (2 report thunks + Global menu string)
     assert struct.unpack_from("<I", pic_bytes, 0x1394)[0] == 0x24840002
     assert struct.unpack_from("<I", pic_bytes, 0x13A0)[0] == 0x24840002
     assert pic_bytes[0x813C4:0x813CF] == b"M: %d.%d.%d"
-    patches[0x9D001394] = struct.pack("<I", 0x24840008)
-    patches[0x9D0013A0] = struct.pack("<I", 0x24840008)
-    patches[0x9D0813C3] = b"M: 2.2.2.2.8\0"
+    patches[0x9D001394] = struct.pack("<I", 0x24840009)
+    patches[0x9D0013A0] = struct.pack("<I", 0x24840009)
+    patches[0x9D0813C3] = b"M: 2.2.2.2.9\0"
     return patches
 
 

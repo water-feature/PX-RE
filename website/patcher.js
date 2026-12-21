@@ -3,7 +3,7 @@
 'use strict';
 globalThis.PX = (() => {
   const FACTORY_SHA256 = 'a4b304b3bb48ca933ae63c99c0098698c497ebfc7c38ab2a823b5e0df4919fa9';
-  const FINAL_SHA256 = '5cb2f1ab837dc56b370d35af2024d0742324cbc88d6ebdbf70a96e12a2874211';
+  const FINAL_SHA256 = '4a3218dba9ee9c35be40efdf4168909e9411da868c6acf45b0f8d3a2b1b1cbe7';
   const FACTORY_SIZE = 3099064, FINAL_SIZE = 3197128;
   function require(ok, message) { if (!ok) throw new Error(message); }
   const equal = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -141,7 +141,7 @@ globalThis.PX = (() => {
         owned.fill(1, w.offset, w.offset + w.size);
       }
       for (let i = 0; i < after.length; i++) require(owned[i] || (i < before.length && after[i] === before[i]), 'Unowned changed byte');
-      require(equal(records[index].header.slice(2, 7), new Uint8Array([2, 2, 2, 2, 8])), 'Wrong final revision header');
+      require(equal(records[index].header.slice(2, 7), new Uint8Array([2, 2, 2, 2, 9])), 'Wrong final revision header');
     }
     const app = records[0].payload, layout = elfLayout(app), allocated = [];
     for (const p of layout.programs) if (p.type === 1) require(p.fileSize <= p.memorySize, 'ELF load size exceeds memory size');
@@ -165,7 +165,7 @@ globalThis.PX = (() => {
       require(cie && length >= 12 && fde + 4 + length <= app.length && fde + 8 + delta === pc, 'Indexed FDE target or extent mismatch');
       require(layout.programs.some(p => p.type === 1 && (p.flags & 1) && p.address <= pc && pc + extent <= p.address + p.fileSize), 'FDE code is outside executable mapping');
     }
-    require(av.getUint32(0x1f4e3, true) === 0x40139228 && app[0x250e2] === 2 && app[0x250ef] === 8, 'DSP/updater revision mismatch');
+    require(av.getUint32(0x1f4e3, true) === 0x40139229 && app[0x250e2] === 2 && app[0x250ef] === 9, 'DSP/updater revision mismatch');
     require(output.length === FINAL_SIZE && await sha(output) === FINAL_SHA256, 'Final update identity mismatch');
     return {factory_identity: 'PASS', record_checksums: 'PASS', final_identity: 'PASS', FPGA_unchanged: 'PASS',
       changed_byte_ownership: 'PASS', ELF_added_sections_and_loads: 'PASS', indexed_FDEs: count, revision_headers_and_gates: 'PASS'};
@@ -178,7 +178,7 @@ globalThis.PX = (() => {
     const app = await component(old[0].payload, factory, recipe.components[0]);
     const dsp = await component(old[2].payload, factory, recipe.components[1]);
     function record(original, payload) {
-      const header = original.header.slice(); header.set([2, 2, 2, 2, 8], 2); view(header).setUint32(8, payload.length, false);
+      const header = original.header.slice(); header.set([2, 2, 2, 2, 9], 2); view(header).setUint32(8, payload.length, false);
       const trailer = original.trailer.slice(); if (original.kind === 1) view(trailer).setUint16(0, sum16(payload), true);
       return {...original, header, payload, trailer};
     }

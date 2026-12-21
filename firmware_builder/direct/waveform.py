@@ -3,6 +3,7 @@ import struct as S
 import subprocess
 from pathlib import Path
 import waveform_pic as wp
+import screen_lock_pic as slp
 
 DIR = Path(__file__).resolve().parent
 # QNX ELF verified PLT & internal addresses (ELF file offsets / VAs relative to image base 0)
@@ -230,10 +231,10 @@ def patch_qnx_elf(qnx_in: bytes, obj_paths):
     push_va = symbols["wf_push_locked"]
     out[0x44f10 : 0x44f17] = b"\xe9" + S.pack("<i", push_va - 0x44f10 - 5) + b"\x90\x90"
 
-    # Bump DSP revision from 2.2.2.2.2/3 -> 2.2.2.2.8
+    # Bump DSP revision from 2.2.2.2.2/3 -> 2.2.2.2.9
     assert out[0x1f4e3 : 0x1f4e7] in (S.pack("<I", 0x40139222), S.pack("<I", 0x40139223)) and out[0x250ef] in (2, 3)
-    out[0x1f4e3] = 0x28
-    out[0x250ef] = 0x08
+    out[0x1f4e3] = 0x29
+    out[0x250ef] = 0x09
 
     info = {
         "rx_range": [hex(0x105000), hex(rx_cursor)],
@@ -255,6 +256,13 @@ def patch_pic_image(pic_in: bytes):
     BASE = 0x9D000000
     out = bytearray(pic_in)
     patches = wp.build_all_pic_patches(pic_in)
+    sl_patches, sl_syms = slp.build_all_pic_patches(pic_in)
+    for va, data in sl_patches.items():
+        for ova, odata in patches.items():
+            assert va + len(data) <= ova or ova + len(odata) <= va, (
+                f"Screen Lock patch {hex(va)} overlaps waveform patch {hex(ova)}"
+            )
+        patches[va] = data
 
     # Verify hook site original instructions before patching
     assert S.unpack_from("<II", pic_in, wp.HOOK_RX_VA - BASE) == (0x0F41D744, 0x00000000), "PIC RX hook guard failed"
@@ -283,6 +291,7 @@ def patch_pic_image(pic_in: bytes):
         "dinit_records": dinit_count,
         "dinit_terminator_offset": hex(pos),
         "ram_zeroed_on_boot": ["0x80058000", "0x80058400"],
+        "screen_lock_symbols": {k: hex(v) for k, v in sorted(sl_syms.items())},
         "patches": {hex(va): len(data) for va, data in sorted(patches.items())},
     }
     return bytes(out), info

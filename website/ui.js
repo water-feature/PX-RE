@@ -48,8 +48,8 @@
           const copy = selected.slice(); worker.postMessage(copy.buffer, [copy.buffer]);
         });
       } else result = await PX.build(selected, update);
-      link(result.output, 'PxUpdate_V2.2.2.2.8.bin', 'Download PxUpdate_V2.2.2.2.8.bin', 'application/octet-stream');
-      link(JSON.stringify(result.report, null, 2) + '\n', 'PxUpdate_V2.2.2.2.8.bin.report.json', 'Download verification report', 'application/json');
+      link(result.output, 'PxUpdate_V2.2.2.2.9.bin', 'Download PxUpdate_V2.2.2.2.9.bin', 'application/octet-stream');
+      link(JSON.stringify(result.report, null, 2) + '\n', 'PxUpdate_V2.2.2.2.9.bin.report.json', 'Download verification report', 'application/json');
       status.textContent = 'Verified patched firmware: 3,197,128 bytes. SHA-256: ' + result.report.sha256;
     } catch (error) { clear(); status.textContent = 'Cannot create firmware: ' + error.message; }
     finally {

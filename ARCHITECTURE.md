@@ -68,6 +68,7 @@ The QNX payload grows by 98,064 bytes. Later container records move accordingly;
 | Factory 2.2.2.0.0 | 3,099,064 | `a4b304b3bb48ca933ae63c99c0098698c497ebfc7c38ab2a823b5e0df4919fa9` |
 | Modified 2.2.2.2.7 | 3,197,128 | `a3fe4c183a49bf4ae6bb1516c80b756b29df9aa38802bfc9830b08a178cb62d5` |
 | Modified 2.2.2.2.8 | 3,197,128 | `5cb2f1ab837dc56b370d35af2024d0742324cbc88d6ebdbf70a96e12a2874211` |
+| Modified 2.2.2.2.9 | 3,197,128 | `4a3218dba9ee9c35be40efdf4168909e9411da868c6acf45b0f8d3a2b1b1cbe7` |
 
 ## PIC controller
 
@@ -86,15 +87,16 @@ The transfer parser and external-flash staging checks do not establish general b
 
 ### Reclaimed PIC flash
 
-**2.2.2.2.7 leaves 96,912 contiguous bytes (94.64 KiB) available for new PIC code and data** inside the existing 530,784-byte payload. Compacting the display startup table reclaimed 98,244 bytes. The waveform routines occupy a 1,320-byte span including alignment gaps, and their RAM initialisation record uses another 12 bytes.
+**2.2.2.2.9 leaves 95,540 contiguous bytes (93.30 KiB) available for new PIC code and data** inside the existing 530,784-byte payload. Compacting the display startup table reclaimed 98,244 bytes. The waveform routines occupy `[0x9D001480, 0x9D0019A8)` (1,320 bytes including alignment gaps), Screen Lock occupies `[0x9D001A00, 0x9D001F04)` (1,284 bytes including its 39-byte section group table), and the shared feature-RAM initialisation record uses another 12 bytes.
 
-The owner reported normal operation with all 98,244 bytes filled with a test pattern in 2.2.2.2.6. The waveform implementation in 2.2.2.2.7 uses the beginning of that region for executable code.
+The owner reported normal operation with all 98,244 bytes filled with a test pattern in 2.2.2.2.6. The waveform implementation in 2.2.2.2.7 and Screen Lock in 2.2.2.2.9 use the beginning of that region for executable code.
 
-| PIC virtual interval, end exclusive | Use in 2.2.2.2.7 |
+| PIC virtual interval, end exclusive | Use in 2.2.2.2.9 |
 |---|---|
 | `[0x9D001480, 0x9D0019A8)` | Waveform routines and hooks (1,104 bytes) plus placement gaps (216 bytes). |
-| `[0x9D0019A8, 0x9D019438)` | **96,912 bytes free** in one contiguous block. |
-| `[0x9D019438, 0x9D019444)` | Startup record to clear waveform RAM. |
+| `[0x9D001A00, 0x9D001F04)` | Screen Lock routines and 39-byte group table (1,284 bytes; `[0x9D001A00, 0x9D002000)` budget). |
+| `[0x9D001F04, 0x9D019438)` | **95,540 bytes free** in one contiguous block. |
+| `[0x9D019438, 0x9D019444)` | Startup record to clear feature RAM (`0x80058000..0x80058400`). |
 | `[0x9D019444, 0x9D0194A4)` | Six live startup records. Reserve all 96 bytes. |
 | `[0x9D0194A4, 0x9D01A84C)` | Remaining 92 original records, followed by the original terminator. |
 | `[0x9D081094, 0x9D08109C)` | Startup pointer instructions now select 0x9D019438. |
@@ -115,7 +117,7 @@ The 512 KiB below belongs to the PIC controller. The waveform display reserves t
 | `[0x80053AE0, 0x80057AA0)` | 16,320 bytes | Heap for temporary allocations |
 | `[0x80057AA0, 0x80057AE0)` | 64 bytes | Stretch state |
 | `[0x80057AE0, 0x80058000)` | 1,312 bytes | Proposed safety gap |
-| `[0x80058000, 0x80058400)` | 1 KiB | Waveform display state |
+| `[0x80058000, 0x80058400)` | 1 KiB | Feature RAM: waveform display (`0x80058000..0x8005827C`) + Screen Lock (`0x80058280..0x80058285`) |
 | `[0x80058400, 0x80070000)` | 95 KiB | Proposed space for future features |
 | `[0x80070000, 0x80080000)` | 64 KiB | Proposed stack allowance, including 16 bytes above the initial stack pointer |
 

@@ -112,7 +112,7 @@ def main():
                 with page.expect_download() as download:
                     page.locator('#downloads a').nth(0).click()
                 output = download.value
-                assert output.suggested_filename == 'PxUpdate_V2.2.2.2.8.bin'
+                assert output.suggested_filename == 'PxUpdate_V2.2.2.2.9.bin'
                 saved = Path(temp) / output.suggested_filename
                 output.save_as(saved)
                 assert saved.read_bytes() == reference, 'Browser/Python output differs'

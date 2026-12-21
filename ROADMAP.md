@@ -4,10 +4,6 @@ These are proposals. Priorities can change as we test feasibility on the instrum
 
 ## In progress
 
-- **Screen Lock**
-  - Hold `Revert` + press `Show` to lock the OLED screen on the current soft-knob page (both buttons light up); press either button to exit.
-  - Allows tweaking parameters across different sections simultaneously (e.g., `Hack` + filter cutoff, or Instrument tone + envelope decay) without the display jumping away.
-
 - **Free-Running Looped Samples**
   - Option for looped samples to run continuously rather than retriggering from the start on every keypress (eliminates unison phase thump on short/looped samples).
 
