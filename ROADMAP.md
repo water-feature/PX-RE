@@ -27,8 +27,6 @@ These are proposals. Priorities can change as we test feasibility on the instrum
   - Expose **Voice Number** as a mod matrix source (covers custom per-voice routing without needing split Vintage targets).
   - *Resolved (`Slop 3` / `Slop 4`):* The PX has 4 independent per-voice slop generators (`Slop Osc 1`, `Slop Osc 2`, `Slop 3`, `Slop 4`). `Slop Osc 1/2` are hard-wired to Osc 1/2 pitch via the `Osc Slop` knob; `Slop 3` and `Slop 4` are two extra unlinked per-voice drift generators available only as mod matrix sources (for routing to filter, envelopes, sample start, or `Inst 1/2 Freq`). Their scaling into `Inst 1/2 Freq` is way too coarse (even amount `1` is too strong; `>2` goes wildly out of tune) because there is no `Inst Fine Tune` mod destination.
 
-- **Variable Envelope Slope / Snappiness**
-  - Per-envelope variable curve/snappiness control for each envelope (rather than fixed synth-model presets).
 
 - **Arpeggiator & Sequencer Gate Length**
   - Default arpeggiator note length to `100%` of the step (stock is `50%`).
@@ -36,11 +34,11 @@ These are proposals. Priorities can change as we test feasibility on the instrum
     - **Soft Knob 3 — Arp Gate** (`10–100%`, default `100%`, `1%` per click, NRPN `10–100` where `0 = 100%`)
     - **Soft Knob 4 — Seq Gate** (`10–100%`, default `100%`, releases 1 clock tick / `1/48` beat before next step so notes never hang; swing-aware; tied steps unchanged)
 
-- **Sequencer Improvements**
   - **On-the-fly transpose toggle:** Turn sequence transposing on/off without holding `REC`.
   - **Playback modes & tricks:** Forward / Reverse / Random direction, ratcheting, step jump.
+  - 
+- **Variable Envelope Slope / Snappiness**: Per-envelope variable curve/snappiness control for each envelope (rather than fixed synth-model presets).
 
-- **Modulation Matrix Additions**
   - **Sample Rate Reduction** as a mod destination (enables keyboard tracking / Fairlight-style variable sample rate).
   - **Sample Velocity Number** as a mod destination (modulate which velocity layer plays via LFO, wheel, etc.).
   - **Scale-quantized S&H LFO -> Pitch.**
