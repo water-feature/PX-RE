@@ -1,47 +1,83 @@
-# Expand or Back Up the Prophet X SSD
+# Prophet X SSD tool
 
-This tool lets you create a full backup of your Sequential Prophet X SSD and restore it onto an equal-sized or larger replacement SSD (up to 2 TB). No firmware update is required.
-
-Your original SSD is only read during backup and stays disconnected during restore, so you can always refit it if anything goes wrong.
+Back up the entire Prophet X SSD or move it to a larger SATA SSD to expand capacity for user samples. The tool works with stock and patched firmware. No firmware update is required. The tool reads the original SSD without writing to it. Keep the original as a fallback if you upgrade.
 
 ![Prophet X SSD tool running in UTM](screenshot.png)
 
 ## What you need
 
-- **Your original Prophet X SSD** (removed from the synth - see [this teardown video](https://www.youtube.com/watch?v=tF9Ji9iL00g)).
-- **A replacement SATA SSD** (equal to or larger than the original 240 GB drive, up to 2 TB, with 512-byte logical sectors). Its contents will be erased.
-- **A USB-to-SATA adapter** (or a direct SATA port on a Windows PC).
-- **Storage for the backup** with at least ~245 GB of free space, on a separate drive from both SSDs.
-- **A Mac (Apple Silicon) or Windows / Intel / AMD 64-bit PC**.
-- **Virtual Machine** software: either UTM (mac) or virtualBox (win), both free
+- **Original Prophet X SSD** — power off the synth and [remove the drive](https://www.youtube.com/watch?v=tF9Ji9iL00g).
+- **USB-to-SATA adapter** to connect the SSD to your computer. A PC booted directly from USB can also use an internal SATA port.
+- **Separate backup storage** — allow 245 GB of free space for the stock 240 GB SSD. For other drives, the tool requires the full drive capacity plus 64 MiB.
+- **For a restore or upgrade**, a replacement SATA SSD at least as large as the original, up to 2 TB, with 512-byte logical sectors.
 
-> **Important:** Whenever macOS or Windows pops up a message asking to **initialise** or **format** your Prophet X SSD, always click **Ignore** or **Cancel**.
+> [!CAUTION]
+> If macOS or Windows asks to initialise or format the SSD, choose **Ignore** or **Cancel**.
 
-## Download the image
+## Downloads
 
-Release page: [Prophet X SSD Expansion Tools v1.0](https://github.com/water-feature/PX-RE/releases/tag/ssd-tools-v1.0):
+Choose the [v1.0 boot image](https://github.com/water-feature/PX-RE/releases/tag/ssd-tools-v1.0) for your computer.
 
-| Platform | Download | Size | SHA-256 |
-|---|---|---:|---|
-| Apple Silicon Mac (UTM / ARM64 VM) | [`Prophet-X-SSD-Tool-macOS-ARM64.qcow2`](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-macOS-ARM64.qcow2) | 116 MB | `3af4a9e3c273a4516555d344cadeb1541c1ef0b6be8606da2fbc33967cef4244` |
-| Windows / Intel / AMD 64-bit PC (VirtualBox or USB boot) | [`Prophet-X-SSD-Tool-Windows-PC-x86_64.iso`](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-Windows-PC-x86_64.iso) | 126 MB | `4f8c2b20f08e8c6b51c91ac872b1c5e6e79e6bee847d10b5132ebce06eaea1c5` |
+| Computer | Download | Boot with |
+| --- | --- | --- |
+| Apple silicon Mac | [ARM64 disk image (116 MiB)](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-macOS-ARM64.qcow2) | [UTM](https://mac.getutm.app/) |
+| 64-bit Intel or AMD PC | [x86-64 ISO (126 MiB)](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-Windows-PC-x86_64.iso) | [VirtualBox](https://www.virtualbox.org/) on Windows or a USB stick |
+
+<details>
+<summary>Download filenames and SHA-256 checksums</summary>
+
+```text
+3af4a9e3c273a4516555d344cadeb1541c1ef0b6be8606da2fbc33967cef4244  Prophet-X-SSD-Tool-macOS-ARM64.qcow2
+4f8c2b20f08e8c6b51c91ac872b1c5e6e79e6bee847d10b5132ebce06eaea1c5  Prophet-X-SSD-Tool-Windows-PC-x86_64.iso
+```
+
+</details>
 
 ## 1. Boot the image
 
-### Apple Silicon Mac (UTM)
-1. Install [UTM](https://mac.getutm.app/) (or any ARM64 Linux VM app).
-2. Create a new **Virtualize → Linux** VM with **2 GB RAM** and **UEFI** enabled.
-3. Import `Prophet-X-SSD-Tool-macOS-ARM64.qcow2` directly as a **VirtIO** hard disk - do not extract or rename it.
-4. Set a **Shared Directory** pointing to the folder/drive where you want to save (or read) your backup.
-5. Start the VM. When connecting a Prophet X SSD via USB, attach it to the VM using UTM's USB device menu.
+<details>
+<summary>Apple silicon Mac · UTM</summary>
 
-### Windows PC (VirtualBox)
-1. Install [VirtualBox](https://www.virtualbox.org/).
-2. Create a new **64-bit Linux** VM with **2 GB RAM**. Skip unattended installation and skip creating a virtual hard disk.
-3. Select `Prophet-X-SSD-Tool-Windows-PC-x86_64.iso` as the VM's optical/ISO image.
-4. Under **Settings → Shared Folders**, share the folder or drive root where your backup will be stored (enable **Read-only** if you are only restoring).
-5. Attach the Prophet X SSD via VirtualBox's **Devices → USB** menu (or use a raw-disk VMDK pointer if connecting over internal SATA — see below).
-6. Start the VM.
+1. In UTM, choose **Virtualize → Linux**. Allocate **2 GB RAM** and enable **UEFI**.
+2. Import the downloaded `.qcow2` file as a **VirtIO** hard disk. Leave the file intact.
+3. Set **Shared Directory** to your backup folder. Allow write access when creating a backup.
+4. Start the VM. Each time you connect an SSD, attach it to the VM through UTM’s USB device menu.
+
+</details>
+
+<details>
+<summary>Windows PC · VirtualBox</summary>
+
+1. Create a **64-bit Linux** VM with **2 GB RAM**. Skip unattended installation and virtual hard disk creation.
+2. Mount the downloaded ISO as the optical disk.
+3. Under **Settings → Shared Folders**, add your backup folder. Leave **Read-only** off when creating a backup. You can enable it for a restore.
+4. Start the VM. Each time you connect an SSD, attach it through **Devices → USB**.
+
+</details>
+
+<details>
+<summary>Intel or AMD PC · Boot directly from USB</summary>
+
+1. Write the ISO to a spare USB stick in **raw/DD mode**. This erases the stick.
+2. If saving to an NTFS drive, shut Windows down fully before booting from USB. Avoid hibernation.
+3. Boot the PC from the stick with Secure Boot disabled. Leave the stick connected until shutdown.
+
+</details>
+
+## 2. Back up the original SSD
+
+1. Connect the original SSD before booting if using internal SATA. For USB, attach it to the running VM or PC. Choose **2. Create a backup from an SSD**.
+2. Check the detected drive’s model and capacity. If several drives appear, select the original by number.
+3. Choose your backup drive or shared folder by number. Type `YES` to start. Existing files are kept.
+4. Wait for **Backup complete**. Keep the disk image (`.img`), checksum (`.sha256`) and backup details (`.json`) together.
+5. Disconnect the original SSD. For internal SATA, shut down the PC before removing the drive.
+
+**Backup only?** Choose **3. Shut down** and refit the original SSD in the powered-off Prophet X.
+
+## 3. Restore and expand to the replacement SSD
+
+> [!CAUTION]
+> Restore erases the replacement SSD. Keep the original disconnected throughout the restore.
 
 <details>
 <summary>Using an internal SATA port on Windows (VirtualBox 7.x raw-disk VMDK)</summary>
@@ -67,35 +103,24 @@ If your replacement SSD is connected directly to a motherboard SATA port instead
 
 </details>
 
-### Direct USB boot (Intel/AMD PC, no VM)
-Write `Prophet-X-SSD-Tool-Windows-PC-x86_64.iso` to a spare USB stick in **raw/DD mode** (this erases the USB stick) and boot your PC from it with Secure Boot disabled. Keep the USB stick plugged in until you shut down. Fully shut down Windows first (do not leave it hibernated) if saving to an NTFS drive.
-
-## 2. Back up the original SSD
-
-1. Connect your **original Prophet X SSD** to the VM (or PC) and choose **2 Create backup** from the menu.
-2. The tool finds the Prophet X SSD automatically and opens it read-only.
-3. Choose the destination drive or shared folder by number. Existing files on the destination are kept; nothing is formatted.
-4. Wait for the copy and SHA-256 checksum to finish. The tool saves a `.img` backup file, a `.sha256` checksum file, and a summary `.json` file in the destination root.
-5. When prompted, **disconnect the original Prophet X SSD** and put it somewhere safe.
-
-## 3. Restore and expand to the replacement SSD
-
-1. Make sure the **original Prophet X SSD is disconnected**.
-2. Connect your **replacement SSD** to the VM (or PC) and choose **1 Restore/expand from an existing verified backup**.
-3. Select your backup `.img` file by number (the tool searches the root of attached/shared drives and one folder deep).
-4. Select your replacement SSD by number. Check the model and capacity carefully.
-5. Confirm the `ERASE` and `FORMAT` prompts.
-6. Wait for the partition table, boot files, and sample library to be written and verified.
-7. Choose **3 Shut down** from the menu and wait for the VM/PC to power off completely before unplugging the SSD.
+1. Connect the replacement SSD before booting if using internal SATA. For USB, attach it to the running VM or PC. Choose **1. Restore/expand from an existing verified backup**.
+2. Select the `.img` file by number. The tool searches the root of each attached drive or shared folder and one folder deep.
+3. Check the replacement drive’s model and capacity before selecting it by number.
+4. Confirm `ERASE` and `FORMAT` when prompted. Wait for the tool to write and verify the partition table, boot files and sample library.
+5. Choose **3. Shut down**. Wait for the VM or PC to power off before disconnecting the SSD.
 
 ## 4. Fit and test in the Prophet X
 
-1. With the Prophet X powered off, install the replacement SSD.
-2. Power on the synth and check that it boots normally, plays factory and user instruments, and imports samples.
-3. Check **Global → Update Library** to see your new sample storage budget.
-4. If anything doesn't work as expected, power off and refit your unchanged original SSD, and get in touch to report the bug.
+1. With the Prophet X powered off, fit the replacement SSD.
+2. Power on and check that the synth boots, plays factory and user instruments, and imports samples.
+3. Open **Global → Update Library** to check the space available for user samples.
+
+If anything goes wrong, power off and refit the original SSD. See the [recovery guide](../RECOVERY.md#ssd--qnx-recovery) or [report a bug](../CONTRIBUTING.md#reporting-a-bug).
 
 ## Source code
+
+<details>
+<summary>Scripts, tests and build notes</summary>
 
 The scripts included in the bootable images are in this folder:
 
@@ -105,6 +130,8 @@ The scripts included in the bootable images are in this folder:
 - [extract_qnx.py](extract_qnx.py) — standalone firmware QNX extractor
 - [tests/](tests/test_restore.py) — automated safety tests (`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q`)
 
-## VM source and test coverage
+### Building the boot images
 
 [appliance.py](development/alpine-prototype/appliance.py) runs the backup and restore scripts. The [ARM64 disk updater](development/mac-arm64/update_image.py) and [x86 build host](development/virtualbox-iso/build_host.py) document how the guests are assembled. These are maintainer tools. They require external build media, including a prepared ARM64 base disk. The repository does not contain a complete VM build environment.
+
+</details>
