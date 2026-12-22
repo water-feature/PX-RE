@@ -40,7 +40,7 @@ Unofficial Prophet X firmware patches, SSD tools and reverse-engineering documen
 **Loop sync:** Added `1/32` and `1/64` divisions.  
 **Instrument type:** Skips the blank first entry on non-empty categories.  
 **Preset browsing:** Reduced display lag when scrolling through presets.  
-**Disable encoder acceleration:** except in sample controls
+**Disable encoder acceleration:** except in sample controls.  
 **SysEx reception:** No longer requires MIDI channel 2 or Omni.
 
 [Full changelog](CHANGELOG.md)  
