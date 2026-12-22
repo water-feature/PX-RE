@@ -25,7 +25,7 @@ Unofficial Prophet X firmware patches, SSD tools and reverse-engineering documen
 4. Patch your factory firmware using the [browser patcher](https://water-feature.github.io/PX-RE/) or the [Python patcher](firmware_builder).
 5. Copy to a suitable USB stick and update your synth.
 
-> Understand the risks before flashing! I've tested these patches on my own Prophet X and successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.
+>[!CAUTION] Understand the risks before flashing! I've tested these patches on my own Prophet X and successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.
 
 
 ### Feature overview
