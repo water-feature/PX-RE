@@ -10,9 +10,9 @@ Keep the original drive as a fallback if you upgrade.
 
 ### What you need
 
-- **Original Prophet X SSD** — power off the synth and [remove the drive](https://www.youtube.com/watch?v=tF9Ji9iL00g).
+- **Original Prophet X SSD**: power off the synth and [remove the drive](https://www.youtube.com/watch?v=tF9Ji9iL00g).
 - **USB-to-SATA adapter** to connect the SSD to your computer. A PC booted directly from USB can also use an internal SATA port.
-- **Separate backup storage** — allow 245 GB of free space for the stock 240 GB SSD. For other drives, the tool requires the full drive capacity plus 64 MiB.
+- **Separate backup storage**: allow 245 GB of free space for the stock 240 GB SSD. For other drives, the tool requires the full drive capacity plus 64 MiB.
 - **For a restore or upgrade**, a replacement SATA SSD at least as large as the original, up to 2 TB, with 512-byte logical sectors.
 
 > [!CAUTION]
