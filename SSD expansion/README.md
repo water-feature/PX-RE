@@ -1,10 +1,10 @@
 ## Prophet X SSD tool
 
-Bootable Linux-based VM for backing up the entire Prophet X SSD and transferring it to a larger SATA SSD for increased sample storage. 
-Works with stock and patched firmware. 
-No firmware update is required. 
-The factory SSD is mounted as read-only during backup.
-Keep the original drive as a fallback if you upgrade.
+Bootable Linux-based VM for backing up the entire Prophet X SSD and transferring it to a larger SATA SSD for increased sample storage.   
+Works with stock and patched firmware.   
+No firmware update is required.   
+The factory SSD is mounted as read-only during backup.  
+Keep the original drive as a fallback if you upgrade.  
 
 ![Prophet X SSD tool running in UTM](screenshot.png)
 
