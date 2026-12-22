@@ -19,7 +19,6 @@ Unofficial Prophet X firmware patches, SSD tools and reverse-engineering documen
 
 ### Before you begin
 
-> [!CAUTION]
 > Understand the risks! I've tested these patches on my own Prophet X and successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.
 
 1. Ensure you have a DIN MIDI interface available for SysEx [recovery](RECOVERY.md). Rolling back to stock firmware is possible.
