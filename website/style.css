@@ -64,6 +64,22 @@ fieldset ol li { margin: 0 0 10px; }
 fieldset ol li:last-child { margin-bottom: 0; }
 fieldset p:last-child { margin-bottom: 0; }
 
+.caution {
+  margin-top: 16px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid #900;
+}
+
+.caution .caution-title {
+  margin: 0 0 2px;
+  font-weight: 700;
+  color: #900;
+}
+
+.caution p:last-child {
+  margin-bottom: 0;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
