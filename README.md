@@ -1,44 +1,59 @@
-# PX-RE: unofficial resources for the Sequential Prophet X
 
-[Browser-based firmware patcher](https://water-feature.github.io/PX-RE/) · [SSD Tools](SSD%20expansion/README.md) · [Hardware and software architecture](ARCHITECTURE.md)
+<p align="center">
+  <strong>Unofficial firmware patches, SSD tools, and reverse-engineering docs for the Sequential Prophet X.</strong>
+</p>
+<p align="center">
+  <a href="https://water-feature.github.io/PX-RE/">Browser patcher</a> ·
+  <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">SSD tools</a> ·
+  <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">Recovery</a> ·
+  <a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md">Architecture</a>
+</p>
 
+<p align="center">
+  <img src="website/banner.jpg" width="900" alt="Prophet X OLED displaying the sample waveform view">
+</p>
 
-## Firmware changelog
+## Firmware features     <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.2.2.9-2ea043" alt="Version 2.2.2.2.9"></a> <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/released-22%20Dec%202026-2ea043" alt="Released 22 Dec 2026"></a>
 
-| PxUpdate  | Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Change                                                                                                                                               |
-| --------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2.2.2.2.9 | 2026-12-22                                                                                     | [Screen Lock](features/screen-lock.md) - hold Revert + press Show to lock the screen on the current page; press either button to exit                |
-| 2.2.2.2.8 | 2026-12-21                                                                                     | [Waveform display](features/waveform.md) - last-played sample on currently-selected instrument                                                       |
-|           |                                                                                                | [Stretch activation and linked velocity edits](features/stretch.md#corrections-included-in-22227) - bugfix                                           |
-|           |                                                                                                | [Faster voice-steal fade](features/voice-stealing.md#faster-quick-release-in-22228) - bugfix                                                         |
-|           |                                                                                                | [Full Main version display](ARCHITECTURE.md#full-main-revision-in-the-global-menu) - small tweak to display full 'main' version number               |
-|           |                                                                                                | [Reclaimed controller flash](ARCHITECTURE.md#reclaimed-pic-flash) - compacted display startup data to reclaim 98kb of flash space                    |
-|           |                                                                                                | [Preset scheduling](features/preset-browsing.md) - further tweaks to speed up preset browsing.                                                       |
-| 2.2.2.2.2 | 2026-10-11                                                                                     | [Shorter loop divisions](features/loop-sync.md) - Added 1/32 and 1/64 loop sync divisions.                                                           |
-|           |                                                                                                | [Type encoder](features/instrument-selection.md) - changing Type selects the second instrument entry when available, skipping the blank first entry. |
-|           |                                                                                                | [Loop scrolling](features/window-scrolling.md) - reduced clicks when scrolling across loop boundaries. Still not perfect!                            |
-|           |                                                                                                | [Stretch velocity](features/stretch.md) - Stretch selects the held note’s velocity layer and allows menu changes.                                    |
-|           |                                                                                                | [Encoder acceleration](features/encoders.md) - fast turns no longer skip ahead through menu values. Sample controls remain accelerated.              |
-|           |                                                                                                | [Preset browsing](features/preset-browsing.md) - reduced display lag when browsing presets.                                                          |
-|           |                                                                                                | [Center moves window](features/center-moves-window.md) - turning Center past either edge shifts Start and End together.                              |
-|           |                                                                                                | [Linked layer editing](features/endpoint-editing.md) - protected the sample window when editing both layers. Moving Start or End can push Center.    |
-|           |                                                                                                | [Sample tail bug fix](features/sample-tail.md) - extending End after playback finishes no longer retriggers the sample tail.                         |
-|           |                                                                                                | [Sample-end fade](features/sample-end-fade.md) - reduce clicks by adding a 5 ms fade at the end of unlooped samples, including reverse playback      |
-|           |                                                                                                | [SysEx bug fix](features/sysex.md) — synth no longer has to be set to channel 2 to receive sysex                                                     |
-| 2.2.2.0.2 | 2026-10-3                                                                                      | [Voice stealing bug fix](features/voice-stealing.md) - voice stealing now respects the amp envelope attack, reducing clicks on retrigger.            |
-| 2.2.2.0.0 | 2022-02-02                                                                                     | Factory firmware - Sequential’s original update is the input for the patcher.                                                                        |
-|           |                                                                                                |                                                                                                                                                      |
+**Screen Lock:** Hold `Revert` and press `Show` to keep the current page on screen.  
+**Waveform display:** See the waveform of the last note played on the selected instrument.  
+**Reduced clicks and pops:** Hear fewer clicks at sample ends and when scrolling across loop boundaries.  
+**Voice stealing:** Retriggered notes now respect the amp envelope attack.  
+**Sample tail:** Extending `End` after playback stops no longer retriggers the sample tail.  
+**Sample window:** Turn `Center` past either edge to move the whole window.  
+**Start and End:** Moving `Start` or `End` past `Center` now moves `Center` too.  
+**Stretch:** Select the velocity layer of the held note.  
+**Loop sync:** Two shorter divisions are available, `1/32` and `1/64`.  
+**Instrument type:** Changing type skips the blank first entry when another instrument is available. 
+**Preset browsing:** The display updates faster as you scroll through presets.  
+**Encoder acceleration:** Only sample controls accelerate when you turn an encoder quickly.  
+**SysEx reception:** The Prophet X can receive SysEx on MIDI channels other than channel 2.
 
-## Installation
+[Full changelog](CHANGELOG.md)
 
-1. Read the [recovery guide](RECOVERY.md) and [back up your SSD](SSD%20expansion/README.md#2-back-up-the-original-ssd). Installing unofficial firmware carries risk.
-2. Download the latest factory [firmware file](https://sequential.com/support/download/prophet-x-operating-system/) and extract `PxUpdate_V2.2.2.0.0.bin`.
-3. Open the [browser patcher](https://water-feature.github.io/PX-RE/) and select that file. To build manually, use the python [firmware builder](firmware_builder).
-4. Copy `PxUpdate_V2.2.2.2.9.bin` to your update USB drive and follow [Sequential’s update instructions](https://sequential.com/updating-prophet-x-os/).
+## Get started
 
+> [!WARNING]
+> This unofficial firmware is independent of Sequential. Before installing, [back up your SSD](SSD%20expansion/README.md#2-back-up-the-original-ssd) and have a DIN MIDI interface ready for [SysEx recovery](RECOVERY.md). You can roll back to the factory OS.
 
-## Development
+1. Download [Sequential’s Prophet X OS](https://sequential.com/support/download/prophet-x-operating-system/) and extract `PxUpdate_V2.2.2.0.0.bin`.
+2. Select the file in the **[browser patcher](https://water-feature.github.io/PX-RE/)** and click **Patch firmware**. The patcher verifies both files locally. Nothing is uploaded.
+3. Copy `PxUpdate_V2.2.2.2.9.bin` to a USB flash drive and follow [Sequential’s update instructions](https://sequential.com/updating-prophet-x-os/) 
 
-[Build locally](firmware_builder/README.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+## Documentation
 
-This project is unaffiliated with Sequential. Thanks to [rvense](https://rven.se/prophet-x/) for the early research. Development used LLMs throughout. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+| Guide | What it covers |
+| --- | --- |
+| [Recovery guide](RECOVERY.md) | MIDI SysEx recovery (`PX_Main_2.2.2.0.0.syx`), SSD restore, and rolling back to stock |
+| [SSD backup & expansion](SSD%20expansion/README.md) | Full-disk SSD backup and upgrading to a larger SATA SSD (up to 2 TB) |
+| [Architecture](ARCHITECTURE.md) | Prophet X hardware/software architecture, package layout, and reclaimed PIC flash |
+| [Firmware builder](firmware_builder/README.md) | Building `PxUpdate` locally in Python, directory map, and emulator checks |
+| [Browser patcher internals](website/README.md) | How the client-side patcher works, offline usage, and recipe regeneration |
+| [Roadmap](ROADMAP.md) | Features in progress, planned ideas, and open investigations |
+| [Contributing](CONTRIBUTING.md) | Bug reports, pull requests, required checks, and hardware-safety guidelines |
+
+## Credits & legal
+
+Thanks to [rvense](https://rven.se/prophet-x/) for the early Prophet X research. Development used LLMs throughout.
+
+Project source code and documentation are released under the [MIT License](LICENSE). See [NOTICE](NOTICE) for legal and source provenance details.

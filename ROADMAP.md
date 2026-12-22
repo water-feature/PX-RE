@@ -1,6 +1,6 @@
 # Firmware roadmap
 
-These are proposals. Priorities can change as we test feasibility on the instrument. See the [changelog](README.md) for implemented features.
+These are proposals. Priorities can change as we test feasibility on the instrument. See the [changelog](CHANGELOG.md) for implemented features.
 
 ## In progress
 
