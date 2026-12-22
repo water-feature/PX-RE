@@ -13,7 +13,7 @@
   <img src="website/banner.jpg" width="900" alt="Prophet X OLED displaying the sample waveform view">
 </p>
 
-## Firmware features     <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.2.2.9-2ea043" alt="Version 2.2.2.2.9"></a> <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/released-22%20Dec%202026-2ea043" alt="Released 22 Dec 2026"></a>
+### Firmware features     <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.2.2.9-2ea043" alt="Version 2.2.2.2.9"></a> <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/released-22%20Dec%202026-2ea043" alt="Released 22 Dec 2026"></a>
 
 **Screen Lock:** Hold `Revert` and press `Show` to keep the current page on screen.  
 **Waveform display:** See the waveform of the last note played on the selected instrument.  
@@ -31,7 +31,7 @@
 
 [Full changelog](CHANGELOG.md)
 
-## Get started
+### Instructions
 
 > [!WARNING]
 > This unofficial firmware is independent of Sequential. Before installing, [back up your SSD](SSD%20expansion/README.md#2-back-up-the-original-ssd) and have a DIN MIDI interface ready for [SysEx recovery](RECOVERY.md). You can roll back to the factory OS.
@@ -40,7 +40,7 @@
 2. Select the file in the **[browser patcher](https://water-feature.github.io/PX-RE/)** and click **Patch firmware**. The patcher verifies both files locally. Nothing is uploaded.
 3. Copy `PxUpdate_V2.2.2.2.9.bin` to a USB flash drive and follow [Sequential’s update instructions](https://sequential.com/updating-prophet-x-os/) 
 
-## Documentation
+### Documentation
 
 | Guide | What it covers |
 | --- | --- |
