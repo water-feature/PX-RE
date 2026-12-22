@@ -1,6 +1,6 @@
 <h3 align="left">PX-RE</h3>
 
-Unofficial Prophet X firmware patches, SSD tools and reverse-engineering documentation 
+Unofficial Prophet X firmware update, SSD tools and reverse-engineering documentation 
 
 <p align="left">
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.2.2.9-2ea043" alt="Version 2.2.2.2.9"></a> <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/updated-22%20Dec%202026-2ea043" alt="Updated 22 Dec 2026"></a>
