@@ -1,10 +1,10 @@
-# Prophet X SSD tool
+## Prophet X SSD tool
 
 Back up the entire Prophet X SSD or move it to a larger SATA SSD to expand capacity for user samples. The tool works with stock and patched firmware. No firmware update is required. The tool reads the original SSD without writing to it. Keep the original as a fallback if you upgrade.
 
 ![Prophet X SSD tool running in UTM](screenshot.png)
 
-## What you need
+### What you need
 
 - **Original Prophet X SSD** — power off the synth and [remove the drive](https://www.youtube.com/watch?v=tF9Ji9iL00g).
 - **USB-to-SATA adapter** to connect the SSD to your computer. A PC booted directly from USB can also use an internal SATA port.
@@ -14,7 +14,7 @@ Back up the entire Prophet X SSD or move it to a larger SATA SSD to expand capac
 > [!CAUTION]
 > If macOS or Windows asks to initialise or format the SSD, choose **Ignore** or **Cancel**.
 
-## Downloads
+### Downloads
 
 Choose the [v1.0 boot image](https://github.com/water-feature/PX-RE/releases/tag/ssd-tools-v1.0) for your computer.
 
@@ -33,7 +33,7 @@ Choose the [v1.0 boot image](https://github.com/water-feature/PX-RE/releases/tag
 
 </details>
 
-## 1. Boot the image
+### 1. Boot the image
 
 <details>
 <summary>Apple silicon Mac · UTM</summary>
@@ -64,7 +64,7 @@ Choose the [v1.0 boot image](https://github.com/water-feature/PX-RE/releases/tag
 
 </details>
 
-## 2. Back up the original SSD
+### 2. Back up the original SSD
 
 1. Connect the original SSD before booting if using internal SATA. For USB, attach it to the running VM or PC. Choose **2. Create a backup from an SSD**.
 2. Check the detected drive’s model and capacity. If several drives appear, select the original by number.
@@ -74,7 +74,7 @@ Choose the [v1.0 boot image](https://github.com/water-feature/PX-RE/releases/tag
 
 **Backup only?** Choose **3. Shut down** and refit the original SSD in the powered-off Prophet X.
 
-## 3. Restore and expand to the replacement SSD
+### 3. Restore and expand to the replacement SSD
 
 > [!CAUTION]
 > Restore erases the replacement SSD. Keep the original disconnected throughout the restore.
@@ -109,7 +109,7 @@ If your replacement SSD is connected directly to a motherboard SATA port instead
 4. Confirm `ERASE` and `FORMAT` when prompted. Wait for the tool to write and verify the partition table, boot files and sample library.
 5. Choose **3. Shut down**. Wait for the VM or PC to power off before disconnecting the SSD.
 
-## 4. Fit and test in the Prophet X
+### 4. Fit and test in the Prophet X
 
 1. With the Prophet X powered off, fit the replacement SSD.
 2. Power on and check that the synth boots, plays factory and user instruments, and imports samples.
@@ -117,7 +117,7 @@ If your replacement SSD is connected directly to a motherboard SATA port instead
 
 If anything goes wrong, power off and refit the original SSD. See the [recovery guide](../RECOVERY.md#ssd--qnx-recovery) or [report a bug](../CONTRIBUTING.md#reporting-a-bug).
 
-## Source code
+### Source code
 
 <details>
 <summary>Scripts, tests and build notes</summary>
