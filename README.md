@@ -19,13 +19,14 @@ Unofficial Prophet X firmware patches, SSD tools and reverse-engineering documen
 
 ### Instructions
 
-> Understand the risks! I've tested these patches on my own Prophet X and successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.
-
 1. Read the [recovery guide](RECOVERY.md) and ensure you have a midi interface available. Rolling back to stock firmware is possible.
 2. Download [factory firmware](https://sequential.com/support/download/prophet-x-operating-system/) and flashing instructions direct from Sequential. Unzip and locate `PxUpdate_V2.2.2.0.0.bin`.
 3. Grab a screwdriver, remove your SSD and use the [PX SSD tool](SSD%20expansion) to create a backup image. The same tool can be used to clone the image to a larger SSD, increasing capacity for user samples.
 4. Patch your factory firmware using the [browser patcher](https://water-feature.github.io/PX-RE/) or the [Python patcher](firmware_builder).
 5. Copy to a suitable USB stick and update your synth.
+
+> Understand the risks before flashing! I've tested these patches on my own Prophet X and successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.
+
 
 ### Feature overview
 
