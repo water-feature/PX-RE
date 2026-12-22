@@ -1,6 +1,6 @@
-
+<h3 align="center">PX-RE: Unofficial firmware patches, SSD tools, and reverse-engineering docs for the Sequential Prophet X.</h3>
 <p align="center">
-  <strong>Unofficial firmware patches, SSD tools, and reverse-engineering docs for the Sequential Prophet X.</strong>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.2.2.9-2ea043" alt="Version 2.2.2.2.9"></a> <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/released-22%20Dec%202026-2ea043" alt="Released 22 Dec 2026"></a>
 </p>
 <p align="center">
   <a href="https://water-feature.github.io/PX-RE/">Browser patcher</a> ·
@@ -13,7 +13,7 @@
   <img src="website/banner.jpg" width="900" alt="Prophet X OLED displaying the sample waveform view">
 </p>
 
-### Firmware features     <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.2.2.2.9-2ea043" alt="Version 2.2.2.2.9"></a> <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/released-22%20Dec%202026-2ea043" alt="Released 22 Dec 2026"></a>
+### Firmware features
 
 **Screen Lock:** Hold `Revert` and press `Show` to keep the current page on screen.  
 **Waveform display:** See the waveform of the last note played on the selected instrument.  
@@ -24,7 +24,7 @@
 **Start and End:** Moving `Start` or `End` past `Center` now moves `Center` too.  
 **Stretch:** Select the velocity layer of the held note.  
 **Loop sync:** Two shorter divisions are available, `1/32` and `1/64`.  
-**Instrument type:** Changing type skips the blank first entry when another instrument is available. 
+**Instrument type:** Changing type skips the blank first entry when another instrument is available.  
 **Preset browsing:** The display updates faster as you scroll through presets.  
 **Encoder acceleration:** Only sample controls accelerate when you turn an encoder quickly.  
 **SysEx reception:** The Prophet X can receive SysEx on MIDI channels other than channel 2.
@@ -52,7 +52,7 @@
 | [Roadmap](ROADMAP.md) | Features in progress, planned ideas, and open investigations |
 | [Contributing](CONTRIBUTING.md) | Bug reports, pull requests, required checks, and hardware-safety guidelines |
 
-## Credits & legal
+### Credits & legal
 
 Thanks to [rvense](https://rven.se/prophet-x/) for the early Prophet X research. Development used LLMs throughout.
 
