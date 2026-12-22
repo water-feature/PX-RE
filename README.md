@@ -17,7 +17,7 @@ Unofficial Prophet X firmware patches, SSD tools and reverse-engineering documen
   <img src="website/banner.jpg" width="900" alt="Prophet X OLED displaying the sample waveform view">
 </p>
 
-### Before you begin
+### Instructions
 
 > Understand the risks! I've tested these patches on my own Prophet X and successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.
 
