@@ -7,7 +7,7 @@ Unofficial Prophet X firmware patches, SSD tools and reverse-engineering documen
 </p>
 <p align="left">
   <a href="https://water-feature.github.io/PX-RE/">Browser patcher</a> ·
-  <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">SSD tools</a> ·
+  <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">SSD tool</a> ·
   <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">Recovery</a> ·
   <a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md">Architecture</a> ·
   <a href="https://github.com/water-feature/PX-RE/blob/main/CONTRIBUTING.md">Contributing</a>
