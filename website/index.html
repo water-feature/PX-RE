@@ -22,7 +22,7 @@
 <main>
   <header>
     <h1>PX-RE <span>2.2.2.2.9</span></h1>
-    <p>Unofficial Prophet X firmware patcher. Runs locally in your browser.</p>
+    <p>Unofficial Prophet X firmware patcher, SSD tools and development findings</p>
   </header>
 
   <figure>
@@ -31,10 +31,10 @@
 
   <fieldset>
     <legend>Before you begin</legend>
-    <p>Ensure you have a midi interface available for sysex <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery</a>. Rolling back to stock firmware is possible.</p>
-    <p>Download <a href="https://sequential.com/support/download/prophet-x-operating-system/">factory firmware</a> and flashing instructions direct from Sequential.</p>
+    <p>Ensure you have a DIN MIDI interface available for SysEx <a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">recovery</a>. Rolling back to stock firmware is possible.</p>
+    <p>Download <a href="https://sequential.com/support/download/prophet-x-operating-system/">factory firmware</a> and flashing instructions direct from Sequential. Extract <code>PxUpdate_V2.2.2.0.0.bin</code> from the ZIP archive.</p>
     <p>Use the <a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">PX SSD tool</a> to back up your SSD. It can also clone the image to a larger SSD, giving you more space for user samples.</p>
-    <p>Understand the risks! This is all hardware tested on my machine, and I've successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.</p>
+    <p>Understand the risks! I've tested these patches on my own Prophet X and successfully recovered from various bad states, but we’re in uncharted territory so proceed with caution.</p>
   </fieldset>
 
   <fieldset id="firmware">
@@ -48,25 +48,25 @@
     </p>
     <p id="firmware-status" role="status" aria-live="polite"></p>
     <div id="downloads" aria-label="Verified downloads"></div>
-    <noscript>JavaScript required, or use the <a href="https://github.com/water-feature/PX-RE/blob/main/firmware_builder/README.md">Python builder</a>.</noscript>
+    <noscript>JavaScript required, or use the <a href="https://github.com/water-feature/PX-RE/blob/main/firmware_builder/README.md">Python patcher</a>.</noscript>
   </fieldset>
 
   <fieldset id="changes">
-    <legend>Features</legend>
+    <legend>Feature overview</legend>
     <ul class="plain-list">
-      <li>Screen Lock (hold Revert + press Show)</li>
-      <li>Waveform display for last-played note</li>
-      <li>Clicks and pops reduced throughout sample engine</li>
-      <li>Voice stealing no longer ignores amp envelope</li>
-      <li>Extending End after playback finishes no longer retriggers the sample tail</li>
-      <li>Turning Center can now move the sample window</li>
-      <li>Start/End no longer blocked by Center</li>
-      <li>Stretch now allows you to select a velocity layer</li>
-      <li>Smaller loop sync divisions down to 1/32 and 1/64</li>
-      <li>Browsing instrument type now skips the blank first entry</li>
-      <li>Faster preset browsing</li>
-      <li>Removed encoder acceleration except in sample controls</li>
-      <li>Fixed channel 2 SysEx receive bug</li>
+      <li><strong>Screen Lock:</strong> Hold <code>Revert</code> + press <code>Show</code> to lock. Press either to unlock.</li>
+      <li><strong>Waveform display:</strong> Shows the last sample played on the selected instrument.</li>
+      <li><strong>Clicks and pops:</strong> Reduced at sample endpoints and when scrolling across loop boundaries.</li>
+      <li><strong>Voice stealing:</strong> Now respects the amp envelope attack, reducing clicks on retrigger.</li>
+      <li><strong>Sample tail:</strong> Extending <code>End</code> after playback stops no longer retriggers the sample tail.</li>
+      <li><strong>Sample window:</strong> Turn <code>Center</code> past either edge to move the whole window.</li>
+      <li><strong>Start and End:</strong> Moving <code>Start</code> or <code>End</code> past <code>Center</code> now moves <code>Center</code> too.</li>
+      <li><strong>Stretch:</strong> Select the velocity layer of the held note.</li>
+      <li><strong>Loop sync:</strong> Added <code>1/32</code> and <code>1/64</code> divisions.</li>
+      <li><strong>Instrument type:</strong> Skips the blank first entry on non-empty categories.</li>
+      <li><strong>Preset browsing:</strong> Reduced display lag when scrolling through presets.</li>
+      <li><strong>Disable encoder acceleration:</strong> except in sample controls</li>
+      <li><strong>SysEx reception:</strong> No longer requires MIDI channel 2 or Omni.</li>
     </ul>
     <ul class="plain-list">
       <li><a href="https://github.com/water-feature/PX-RE/blob/main/CHANGELOG.md">Full changelog</a></li>
@@ -78,9 +78,10 @@
     <legend>Links</legend>
     <ul class="plain-list">
       <li><a href="https://github.com/water-feature/PX-RE">GitHub repo</a></li>
-      <li><a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">PX SSD Tool</a></li>
+      <li><a href="https://github.com/water-feature/PX-RE/blob/main/firmware_builder/README.md">Python patcher</a></li>
+      <li><a href="https://github.com/water-feature/PX-RE/blob/main/SSD%20expansion/README.md">PX SSD tool</a></li>
       <li><a href="https://github.com/water-feature/PX-RE/blob/main/ARCHITECTURE.md">Architecture</a></li>
-      <li><a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">SysEx recovery guide</a></li>
+      <li><a href="https://github.com/water-feature/PX-RE/blob/main/RECOVERY.md">Recovery</a></li>
       <li><a href="https://github.com/water-feature/PX-RE/blob/main/CONTRIBUTING.md">Contributing</a></li>
     </ul>
   </fieldset>
