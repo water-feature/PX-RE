@@ -49,4 +49,4 @@ Unofficial Prophet X firmware patches, SSD tools and reverse-engineering documen
 
 No affiliation with Sequential. Thanks to [rvense](https://rven.se/prophet-x/) for the early Prophet X research. LLMs used throughout.
 
-Project source code and documentation are released under the [MIT License](LICENSE). See [NOTICE](NOTICE) for legal and source provenance details.
+Open source under [MIT License](LICENSE). See [NOTICE](NOTICE) for legal and source provenance details.
