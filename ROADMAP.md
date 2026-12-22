@@ -1,6 +1,6 @@
 # Firmware roadmap
 
-These are proposals. Priorities can change as we test feasibility on the instrument. See the [changelog](CHANGELOG.md) for implemented features.
+Priorities can change as we test feasibility on the instrument. See the [changelog](CHANGELOG.md) for implemented features.
 
 ## In progress
 
@@ -13,13 +13,17 @@ These are proposals. Priorities can change as we test feasibility on the instrum
 - **Patch Name Visibility (Save & Compare)**
   - Show the existing patch name in the destination slot when saving (so you aren't "flying blind").
 
+- **New mod sources:** voice number, voice var 1 and 2, random (s+h)
+
+- **Don't clear held note/arp buffer** when switching unison and 8/16/32 voice modes
+  
+
 ## Planned
 
 - **Vintage Knob & Slop Overhaul** 
   - Per-voice component tolerance offsets (pitch, filter cutoff, VCA level, envelope A/D/R) rather than continuous LFO wobble.
   - Must affect both digital oscillators and sample instruments.
   - Candidate placement: `VCA > Vol/Pan` tab, Soft Knob 3 (`NRPN 394`, `0–100`, default `0`, Layer A/B independent, live effect).
-  - Expose Voice Number as a mod matrix source for custom slop tuning
 
 
 - **Arpeggiator & Sequencer Gate Length** - copy Kevin's suggestion:
@@ -30,13 +34,14 @@ These are proposals. Priorities can change as we test feasibility on the instrum
 
 - **On-the-fly transpose toggle:** Turn sequence transposing on/off without holding `REC`.
 
-- **Playback modes & tricks:** Forward / Reverse / Random direction, ratcheting, step jump.
+- **New mod dests:** 
+	- arp params 
+	- tempo 
+	- SRR/BRR 
+	- stretch note and layer (when locked)
 
 - **Variable Envelope Slope / Snappiness**: Per-envelope variable curve/snappiness control for each envelope (rather than fixed synth-model presets).
 
-- **Sample Rate Reduction** as a mod destination (enables keyboard tracking / Fairlight-style variable sample rate).
-- **Sample Velocity Number** as a mod destination (modulate which velocity layer plays via LFO, wheel, etc.).
-- **Scale-quantized S&H LFO -> Pitch.**
 
 ## Needs Investigation
 
@@ -44,7 +49,9 @@ These are proposals. Priorities can change as we test feasibility on the instrum
   
 - **Maintain constant loop size:** from factory the sample controls use logarithmic scaling to provide more precise control at the start of the sample, but this also means that scanning a loop window through the sample will change the effective loop size. This feels like a bug to me but I'm not sure how feasible it will be to fix.
 
-- **MPE Support**
+- **MPE Support** - learnings from P12 project?
+
+- **Faster boot** - previously attempted and failed. re-open investigation now we have access to better LLMs. 
 
 ## Suggested but on hold
 
@@ -54,3 +61,5 @@ These are proposals. Priorities can change as we test feasibility on the instrum
 - **Linear FM / Phase Distortion** 
 - **`Stretch Key` as mod source**
 - **Deeper changes to playback engine: granular, wavetable etc**
+- **Seq modes:** Forward / Reverse / Random direction, ratcheting, step jump.
+
