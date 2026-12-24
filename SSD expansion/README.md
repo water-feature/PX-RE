@@ -11,6 +11,7 @@ Keep the original drive as a fallback if you upgrade.
 
 - **Original Prophet X SSD**: power off the synth and [remove the drive](https://www.youtube.com/watch?v=tF9Ji9iL00g).
 - **USB-to-SATA adapter** to connect the SSD to your computer. A PC booted directly from USB can also use an internal SATA port.
+- **Spare USB stick** (1 GB or larger) if booting a PC directly from USB. It will be erased.
 - **Separate backup storage**: allow 245 GB of free space for the stock 240 GB SSD. For other drives, the tool requires the full drive capacity plus 64 MiB.
 - **For a restore or upgrade**, a replacement SATA SSD at least as large as the original, up to 2 TB, with 512-byte logical sectors. Tested with a 500gb SSD.
 
@@ -24,7 +25,7 @@ Choose the [v1.0 boot image](https://github.com/water-feature/PX-RE/releases/tag
 | Computer | Download | Boot with |
 | --- | --- | --- |
 | Apple silicon Mac | [ARM64 disk image (116 MiB)](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-macOS-ARM64.qcow2) | [UTM](https://mac.getutm.app/) |
-| 64-bit Intel or AMD PC | [x86-64 ISO (126 MiB)](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-Windows-PC-x86_64.iso) | [VirtualBox](https://www.virtualbox.org/) on Windows or a USB stick |
+| 64-bit Intel or AMD PC | [x86-64 ISO (126 MiB)](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-Windows-PC-x86_64.iso) | A USB stick (recommended) or [VirtualBox](https://www.virtualbox.org/) on Windows |
 
 <details>
 <summary>Download filenames and SHA-256 checksums</summary>
@@ -49,21 +50,26 @@ Choose the [v1.0 boot image](https://github.com/water-feature/PX-RE/releases/tag
 </details>
 
 <details>
-<summary>Windows PC · VirtualBox</summary>
+<summary>Intel or AMD PC · Boot directly from USB</summary>
 
-1. Create a **64-bit Linux** VM with **2 GB RAM**. Skip unattended installation and virtual hard disk creation.
-2. Mount the downloaded ISO as the optical disk.
-3. Under **Settings → Shared Folders**, add your backup folder. Leave **Read-only** off when creating a backup. You can enable it for a restore.
-4. Start the VM. Each time you connect an SSD, attach it through **Devices → USB**.
+This is the most reliable option on a PC. Linux sees the SSD directly so there's no VirtualBox USB passthrough to set up.
+
+1. Write the ISO to a spare USB stick in raw/DD mode, for example with [Rufus](https://rufus.ie/) (choose **DD Image mode** if asked) or [balenaEtcher](https://etcher.balena.io/). This erases the stick. Copying the `.iso` file onto the stick won't work.
+2. If your backup is stored on (or will be saved to) a Windows-formatted drive, including the PC's own Windows drive, shut Windows down fully first: hold **Shift** while clicking **Shut down**. A normal shutdown, sleep or hibernation leaves the drive locked by Windows, and the tool may not be able to read or write it.
+3. Boot the PC from the stick using its boot menu (often **F12**, **F11**, **F8** or **Esc** at power-on), with Secure Boot disabled. Leave the stick connected until shutdown.
 
 </details>
 
 <details>
-<summary>Intel or AMD PC · Boot directly from USB</summary>
+<summary>Windows PC · VirtualBox</summary>
 
-1. Write the ISO to a spare USB stick in **raw/DD mode**. This erases the stick.
-2. If saving to an NTFS drive, shut Windows down fully before booting from USB. Avoid hibernation.
-3. Boot the PC from the stick with Secure Boot disabled. Leave the stick connected until shutdown.
+Use this only if you can't boot from USB; getting VirtualBox to pass a USB SSD through can be fiddly.
+
+1. Create a **64-bit Linux** VM with **2 GB RAM**. Skip unattended installation and virtual hard disk creation.
+2. Mount the downloaded ISO as the optical disk.
+3. Under **Settings → USB**, enable the **USB 3.0 (xHCI) Controller**. VirtualBox versions older than 7.1 need the Oracle Extension Pack for this.
+4. Under **Settings → Shared Folders**, add your backup folder. Leave **Read-only** off when creating a backup. You can enable it for a restore.
+5. Start the VM and wait for the tool's menu **before** plugging in the SSD. Then plug it in and tick it under **Devices → USB**. It disappears from Windows while the VM is using it. Cancel any Windows initialise/format prompt.
 
 </details>
 
@@ -111,6 +117,15 @@ If your replacement SSD is connected directly to a motherboard SATA port instead
 3. Check the replacement drive’s model and capacity before selecting it by number.
 4. Confirm `ERASE` and `FORMAT` when prompted. Wait for the tool to write and verify the partition table, boot files and sample library.
 5. Choose **3. Shut down**. Wait for the VM or PC to power off before disconnecting the SSD.
+
+### SSD not listed?
+
+The tool prints a reason for each disk it won't use. Nothing has been written to any disk at this point. Fix the problem, then choose the same menu option again; the disk list is rebuilt each time.
+
+- **Not shown at all:** on VirtualBox, check that USB 3.0 is enabled and the SSD is ticked under **Devices → USB**. Otherwise try another USB port or cable.
+- **"512-byte logical sectors"** or **"model or serial is missing"**: your USB-to-SATA adapter hides or changes the disk details. Try a different adapter, or boot the PC from USB and use an internal SATA port.
+- **"mounted"** or **"held"**: something else is using the disk. On VirtualBox, unplug it, plug it back in and tick it again under **Devices → USB**.
+- **"too small"**: the replacement must be at least as large as the backup.
 
 ### 4. Fit and test in the Prophet X
 
