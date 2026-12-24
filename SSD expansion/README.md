@@ -96,9 +96,6 @@ Use this only if you can't boot from USB. Getting VirtualBox to pass a USB SSD t
 4. **Wait for `Backup complete`.** Keep the disk image (`.img`), checksum (`.sha256`) and backup details (`.json`) together.
 5. **Disconnect the original SSD.** For internal SATA, shut down the PC before removing the drive.
 
-> [!TIP]
-> **Backup only?** Choose **3. Shut down** and refit the original SSD in the powered-off Prophet X.
-
 ---
 
 ### 3. Restore and expand to the replacement SSD
