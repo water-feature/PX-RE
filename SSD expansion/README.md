@@ -40,6 +40,7 @@ Keep the original drive as a fallback if you upgrade.
 <details>
 <summary>Apple silicon Mac · UTM</summary>
 
+  
 1. In UTM, choose **Virtualize → Linux**. Allocate **2 GB RAM** and enable **UEFI**.
 2. Import the downloaded `.qcow2` file as a **VirtIO** hard disk. Leave the file intact.
 3. Set **Shared Directory** to your backup folder. Allow write access when creating a backup.
@@ -50,6 +51,7 @@ Keep the original drive as a fallback if you upgrade.
 <details>
 <summary>Intel or AMD PC · Boot directly from USB</summary>
 
+  
 This is the most reliable option on a PC. Linux sees the SSD directly so there's no VirtualBox USB passthrough to set up.
 
 1. Write the ISO to a spare USB stick in raw/DD mode, for example with [Rufus](https://rufus.ie/) (choose **DD Image mode** if asked) or [balenaEtcher](https://etcher.balena.io/). This erases the stick. Copying the `.iso` file onto the stick won't work.
@@ -61,6 +63,7 @@ This is the most reliable option on a PC. Linux sees the SSD directly so there's
 <details>
 <summary>Windows PC · VirtualBox</summary>
 
+  
 Use this only if you can't boot from USB; getting VirtualBox to pass a USB SSD through can be fiddly.
 
 1. Create a **64-bit Linux** VM with **2 GB RAM**. Skip unattended installation and virtual hard disk creation.
