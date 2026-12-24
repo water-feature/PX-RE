@@ -20,8 +20,6 @@ Keep the original drive as a fallback if you upgrade.
 
 ### Downloads
 
-Choose the [v1.0 boot image](https://github.com/water-feature/PX-RE/releases/tag/ssd-tools-v1.0) for your computer.
-
 | Computer | Download | Boot with |
 | --- | --- | --- |
 | Apple silicon Mac | [ARM64 disk image (116 MiB)](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-macOS-ARM64.qcow2) | [UTM](https://mac.getutm.app/) |
