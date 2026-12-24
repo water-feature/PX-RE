@@ -75,7 +75,7 @@ Use this only if you can't boot from USB; getting VirtualBox to pass a USB SSD t
 </details>
 
 > [!NOTE]
-> Once the tool is booted, follow the instructions provided. The rest of this readme provides more details on potential blockers at each step and how to solve them.
+> Once the tool is booted, follow the instructions on scree. The rest of this readme provides more details on potential blockers at each step and how to resolve them.
 
 
 ### 2. Back up the original SSD
