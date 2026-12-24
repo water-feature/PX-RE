@@ -6,7 +6,6 @@ No firmware update is required.
 The factory SSD is mounted as read-only during backup.  
 Keep the original drive as a fallback if you upgrade.  
 
-![Prophet X SSD tool running in UTM](screenshot.png)
 
 ### What you need
 
