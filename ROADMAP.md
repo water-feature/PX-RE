@@ -4,16 +4,16 @@ Priorities can change as we test feasibility on the instrument. See the [changel
 
 ## In progress
 
-- new mod matrix dests: all arp params, tempo, stretch key and layer
-- changing unison or voice modes no longer dumps the Hold buffer
-- smooth decimate and decimate keystretch knob so you can do the fairlight thing
-- encoder acceleration on/off on a per-control basis
-- build expandable system for additional future parameters and nrpns
-- increase qnx application capacity 
-- overhaul boot system to enable auto-repair of bad qnx application via recovery usb
-- copy and paste mod matrix rows - right soft key shortcut
-- hold soft key and turn tune to lock jumps to octaves
-- autosave and reload active patch buffer when synth is turned off
+- New mod matrix dests: all arp params, tempo, stretch key and layer
+- Changing unison or voice modes no longer dumps the Hold buffer
+- Smooth decimate and decimate keystretch knob so you can do the fairlight thing
+- Encoder acceleration on/off on a per-control basis
+- Expandable system to allow for additional parameters and nrpns
+- Increase qnx application capacity 
+- Auto-repair of bad qnx application via recovery usb
+- Copy and paste mod matrix rows - right soft key shortcut
+- Hold left soft key and turn tune to lock encoder jumps to octaves
+- Autosave and reload active patch buffer when synth is turned off
 
 ## Planned
 
