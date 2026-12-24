@@ -13,7 +13,7 @@ Keep the original drive as a fallback if you upgrade.
 - **USB-to-SATA adapter** to connect the SSD to your computer. A PC booted directly from USB can also use an internal SATA port.
 - **Spare USB stick** (1 GB or larger) if booting a PC directly from USB. It will be erased.
 - **Separate backup storage**: allow 245 GB of free space for the stock 240 GB SSD. For other drives, the tool requires the full drive capacity plus 64 MiB.
-- **For a restore or upgrade**, a replacement SATA SSD at least as large as the original, up to 2 TB, with 512-byte logical sectors. Tested with a 500gb SSD.
+- **For a restore or upgrade**, a replacement SATA SSD at least as large as the original, up to 2 TB, with 512-byte logical sectors. Tested with a 500 GB SSD.
 
 > [!CAUTION]
 > If macOS or Windows asks to initialise or format the SSD, choose **Ignore** or **Cancel**.
