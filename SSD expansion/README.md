@@ -74,6 +74,10 @@ Use this only if you can't boot from USB; getting VirtualBox to pass a USB SSD t
 
 </details>
 
+> [!NOTICE]
+> Once the tool is booted, follow the instructions provided. The rest of this readme provides more details on potential blockers at each step and how to solve them.
+
+
 ### 2. Back up the original SSD
 
 1. Connect the original SSD before booting if using internal SATA. For USB, attach it to the running VM or PC. Choose **2. Create a backup from an SSD**.
@@ -86,8 +90,6 @@ Use this only if you can't boot from USB; getting VirtualBox to pass a USB SSD t
 
 ### 3. Restore and expand to the replacement SSD
 
-> [!CAUTION]
-> Restore erases the replacement SSD. Keep the original disconnected throughout the restore.
 
 <details>
 <summary>Using an internal SATA port on Windows (VirtualBox 7.x raw-disk VMDK)</summary>
