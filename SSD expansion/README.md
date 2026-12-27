@@ -144,7 +144,7 @@ During restore, the tool displays a reason for each disk it excludes. Nothing ha
 
 1. With the Prophet X powered off, fit the replacement SSD.
 2. Power on and check that the synth boots, plays factory and user instruments, and imports samples.
-3. Open **Global → Update Library** to check the space available for user samples.
+3. To check the new available space, connect a USB stick containing PX samples then go **Global → Update Library**.
 
 > [!IMPORTANT]
 > If anything goes wrong, power off and refit the original SSD. See the [recovery guide](../RECOVERY.md#ssd--qnx-recovery) or [report a bug](../CONTRIBUTING.md#reporting-a-bug).
