@@ -1,5 +1,8 @@
 ## Prophet X SSD tool
 
+> [!NOTE]
+> Downloads are temporarily paused while an updated release is in hardware testing.
+
 A bootable Linux-based tool that backs up the entire Prophet X SSD to a local image file, then transfers it to a larger SATA SSD for more sample storage.
 
 - Works with stock and patched firmware. No firmware update is required.
@@ -27,18 +30,8 @@ A bootable Linux-based tool that backs up the entire Prophet X SSD to a local im
 
 | Computer | Download | Boot with |
 | --- | --- | --- |
-| Apple silicon Mac | [ARM64 disk image (116 MiB)](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-macOS-ARM64.qcow2) | [UTM](https://mac.getutm.app/) |
-| 64-bit Intel or AMD PC | [x86-64 ISO (126 MiB)](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.0/Prophet-X-SSD-Tool-Windows-PC-x86_64.iso) | A USB stick (recommended) or [VirtualBox](https://www.virtualbox.org/) on Windows |
-
-<details>
-<summary>SHA-256 checksums</summary>
-
-```text
-3af4a9e3c273a4516555d344cadeb1541c1ef0b6be8606da2fbc33967cef4244  Prophet-X-SSD-Tool-macOS-ARM64.qcow2
-4f8c2b20f08e8c6b51c91ac872b1c5e6e79e6bee847d10b5132ebce06eaea1c5  Prophet-X-SSD-Tool-Windows-PC-x86_64.iso
-```
-
-</details>
+| Apple silicon Mac | Temporarily paused | [UTM](https://mac.getutm.app/) |
+| 64-bit Intel or AMD PC | Temporarily paused | A USB stick (recommended) or [VirtualBox](https://www.virtualbox.org/) on Windows |
 
 ---
 
