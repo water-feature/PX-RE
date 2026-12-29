@@ -32,7 +32,6 @@ Download the **v1.1** image for your computer from [GitHub Releases (`ssd-tools-
 | Apple silicon Mac | [`Prophet-X-SSD-Tool-v1.1-macOS-ARM64.qcow2`](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.1/Prophet-X-SSD-Tool-v1.1-macOS-ARM64.qcow2) | [UTM](https://mac.getutm.app/) |
 | 64-bit Intel or AMD PC | [`Prophet-X-SSD-Tool-v1.1-PC-x86_64.iso`](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.1/Prophet-X-SSD-Tool-v1.1-PC-x86_64.iso) | A USB stick (recommended) or [VirtualBox](https://www.virtualbox.org/) on Windows |
 
-On macOS, run `shasum -a 256 Prophet-X-SSD-Tool-v1.1-macOS-ARM64.qcow2` before importing the disk. On Windows, run `Get-FileHash Prophet-X-SSD-Tool-v1.1-PC-x86_64.iso -Algorithm SHA256` in PowerShell. Compare the result with the matching filename in [`SHA256SUMS`](https://github.com/water-feature/PX-RE/releases/download/ssd-tools-v1.1/SHA256SUMS).
 
 ---
 
