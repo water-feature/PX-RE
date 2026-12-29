@@ -27,6 +27,16 @@ class BackupTests(unittest.TestCase):
             digest.assert_called_once_with(maintenance)
             self.assertEqual(layout['sample_start'],526336)
             self.assertIn(str(self.p),identities)
+    def test_local_build_digest_is_session_specific(self):
+        image=self.p.with_name('maintenance.img')
+        image.write_bytes(b'own build')
+        expected=pre.digest_file(image)
+        pre.verify_inputs(self.p,image,built_sha256=expected)
+        with self.assertRaises(pre.RestoreError):pre.verify_inputs(self.p,image)
+        image.write_bytes(b'own builD')
+        with self.assertRaisesRegex(pre.RestoreError,'changed after building'):
+            pre.verify_inputs(self.p,image,built_sha256=expected)
+
     def test_wrong_maintenance_hash_rejected(self):
         with patch.object(pre,'digest_file',return_value='1'*64):
             with self.assertRaises(pre.RestoreError):pre.verify_inputs(self.p,self.p)
@@ -130,6 +140,31 @@ class HandoffTests(unittest.TestCase):
         self.assertFalse(self.run_changed_target([pre.RestoreError('changed')]).called)
     def test_change_during_confirmation_prevents_erase(self):
         self.assertTrue(self.run_changed_target([None,pre.RestoreError('changed')]).called)
+    def test_only_erase_prompts_user_and_format_proceeds_after_table_check(self):
+        c=Mock();c.send=Mock();c.command=Mock();c.upload=Mock();c.copy_progress=None
+        samples=iter([
+            b'# ',b'Total Sectors : 45360\n',b'PX_INFO_BOOT\n',
+            b'Total Sectors : 4193280\n',b'PX_INFO_SOURCE\n',
+            b'Total Sectors : 8385930\n',b'PX_INFO_TARGET\n',
+            b'QNX6 177 2048 526335 33 524288 256 MB *\nQNX6 179 526336 4194303 1 3667968 1 MB\nPX_SOURCE_TABLE_END\n',
+            b'PX_CONFIRM_ERASE\n',
+            b'QNX6 177 2048 526335 33 524288 256 MB *\nQNX6 179 526336 8385927 490 7859592 3837 MB\nPX_CONFIRM_FORMAT\n',
+            b'PX_COPY_STARTED\n',b'PX_COPY_OK\n',b'PX_FILE_COUNTS:5:5\n',b'PX_RESTORE_OK\n',
+        ])
+        def expect(pattern,*args,**kwargs):
+            import re
+            m=re.search(pattern,next(samples),re.M)
+            if not m:raise AssertionError('Bad simulated console transcript')
+            return m
+        c.expect.side_effect=expect
+        confirmation=Mock();check=Mock()
+        with contextlib.redirect_stdout(io.StringIO()):
+            details=restore.run_guest(c,{'bytes':2147483648,'sample_start':526336,'sample_end':4194303},4294967296,confirmation,check,'')
+        confirmation.assert_called_once_with('ERASE')
+        self.assertIn(('FORMAT',),[call.args for call in c.send.call_args_list])
+        self.assertEqual(details['target_regular_files'],5)
+        wait_messages=[call.kwargs.get('wait_message') for call in c.expect.call_args_list if call.kwargs.get('progress')]
+        self.assertEqual(wait_messages,['Still formatting the sample partition…',None,'Still verifying read-only target and counting files…'])
 
 class TableTests(unittest.TestCase):
     def test_partition_bounds_and_boot_flag_required(self):
@@ -159,6 +194,17 @@ class ConsoleTests(unittest.TestCase):
                 with self.assertRaises(pre.RestoreError):console.command('false',5)
         finally:
             proc.stdin.write(b'exit\n');proc.stdin.flush();proc.wait(timeout=5);proc.stdin.close();proc.stdout.close()
+
+    def test_custom_wait_message_replaces_transfer_warning(self):
+        c=object.__new__(restore.Console)
+        c.process=Mock();c.process.poll.return_value=None
+        c.buffer=b'';c.selector=Mock();c.selector.select.return_value=[]
+        c.check_health=None;c.copy_progress=None;c.is_paused=lambda:False
+        c.active_time=Mock(side_effect=[0,30,61,62])
+        with patch.object(restore.time,'monotonic',side_effect=[0,30,61,61,62]),contextlib.redirect_stdout(io.StringIO()) as out:
+            with self.assertRaisesRegex(restore.RestoreError,'Timed out'):
+                c.expect(b'never',61,progress=True,wait_message='Still verifying read-only target and counting files…')
+        self.assertEqual(out.getvalue().strip(),'Still verifying read-only target and counting files…')
 
 if __name__=='__main__':unittest.main()
 
@@ -225,3 +271,34 @@ class DisconnectTests(unittest.TestCase):
             m,real,fake=self.monitor(Path(tmp));m.events=Mock()
             m.events.recv.return_value=('ACTION=remove\0DEVPATH='+m.devpath+'\0').encode()
             with patch.object(Path,'stat',fake),self.assertRaisesRegex(pre.RestoreError,'disconnected or changed'):m.check()
+
+class ApplicationHashTests(unittest.TestCase):
+    def test_each_file_checked_even_when_length_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for name in restore.APPLICATION_FILES:(root/name).write_bytes(b'abc')
+            original=restore.application_hashes(root)
+            with patch.object(restore,'partition_hashes',return_value=original):
+                self.assertEqual(restore.verify_application(1,2,{}, {},root),original)
+            for name in restore.APPLICATION_FILES:
+                (root/name).write_bytes(b'abd')
+                with patch.object(restore,'partition_hashes',side_effect=[original,restore.application_hashes(root)]):
+                    with self.assertRaisesRegex(pre.RestoreError,name):
+                        restore.verify_application(1,2,{}, {},root)
+                (root/name).write_bytes(b'abc')
+
+    def test_read_only_partition_detached_on_read_failure(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('restore.subprocess.check_output',return_value='/dev/loop9') as loop, patch('restore.subprocess.run') as run:
+            with self.assertRaisesRegex(pre.RestoreError,"Could not open or read"):
+                restore.partition_hashes(7,{'sample_start':526336,'sample_end':526343},tmp)
+            self.assertIn('--read-only',loop.call_args.args[0])
+            self.assertIn('4096',loop.call_args.args[0])
+            self.assertEqual([c.args[0][0] for c in run.call_args_list],['mount','umount','losetup'])
+
+    def test_mount_failure_reports_stderr_and_detaches(self):
+        failure=subprocess.CalledProcessError(32,['mount'],stderr='bad superblock')
+        with tempfile.TemporaryDirectory() as tmp, patch('restore.subprocess.check_output',return_value='/dev/loop9'), patch('restore.subprocess.run',side_effect=[failure,None]) as run:
+            with self.assertRaisesRegex(pre.RestoreError,'mount.*bad superblock'):
+                restore.partition_hashes(7,{'sample_start':526336,'sample_end':526343},tmp)
+            self.assertEqual(run.call_args.args[0],['losetup','-d','/dev/loop9'])
+            self.assertFalse(list(Path(tmp).iterdir()))

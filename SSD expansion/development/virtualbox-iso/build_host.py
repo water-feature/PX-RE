@@ -3,9 +3,10 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import hashlib,json,os,re,secrets,selectors,subprocess,threading,time,urllib.parse,urllib.request,uuid
 BASE=Path(__file__).resolve().parent;TOOL=BASE.parents[1];TOKEN=secrets.token_urlsafe(24)
-SOURCES={n:TOOL/n for n in ['backup.py','backup_destinations.py','restore.py','restore_preflight.py','restore_prepare.py','qnx_restore.sh','maintenance image build tool/build_maintenance.py','maintenance image build tool/bootloader.S','maintenance image build tool/bootloader.bin']}
-SOURCES.update({'appliance.py':TOOL/'development/alpine-prototype/appliance.py','build_guest.py':BASE/'build_guest.py','init-live.sh':BASE/'init-live.sh'})
-OUTPUTS={'rootfs.squashfs','initramfs-live.gz','vmlinuz-virt','build-report.json','qnx6-source-provenance.json'}
+SOURCES={n:TOOL/n for n in ['backup.py','backup_destinations.py','backup_nbd.py','restore.py','restore_preflight.py','restore_prepare.py','qnx_restore.sh','maintenance image build tool/build_maintenance.py','maintenance image build tool/bootloader.S','maintenance image build tool/bootloader.bin']}
+SOURCES['qnx6-active-superblock.patch']=TOOL/'development/qnx6-active-superblock.patch'
+SOURCES.update({'vboxsf-noreplace.patch':BASE/'vboxsf-noreplace.patch','appliance.py':TOOL/'development/alpine-prototype/appliance.py','build_guest.py':BASE/'build_guest.py','init-live.sh':BASE/'init-live.sh'})
+OUTPUTS={'rootfs.squashfs','initramfs-live.gz','vmlinuz-lts','build-report.json','qnx6-source-provenance.json'}
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def do_GET(self):
@@ -18,9 +19,9 @@ class Handler(BaseHTTPRequestHandler):
   if name in SOURCES:local=SOURCES[name]
   else:
    if re.fullmatch(r'apk/(main|community)/x86_64/[A-Za-z0-9_.+~-]+',name):remote='https://dl-cdn.alpinelinux.org/alpine/v3.24/'+name[4:]
-   elif re.fullmatch(r'qnx6-manifest/[0-9.]+',name):remote='https://api.github.com/repos/gregkh/linux/contents/fs/qnx6?ref=v'+name.split('/')[1]
-   elif re.fullmatch(r'qnx6/[0-9.]+/[A-Za-z0-9_.]+',name):
-    _,version,filename=name.split('/');remote='https://raw.githubusercontent.com/gregkh/linux/v'+version+'/fs/qnx6/'+filename
+   elif re.fullmatch(r'(?:qnx6|vboxsf)-manifest/[0-9.]+',name):remote='https://api.github.com/repos/gregkh/linux/contents/fs/'+name.split('-')[0]+'?ref=v'+name.split('/')[1]
+   elif re.fullmatch(r'(?:qnx6|vboxsf)/[0-9.]+/[A-Za-z0-9_.]+',name):
+    module,version,filename=name.split('/');remote='https://raw.githubusercontent.com/gregkh/linux/v'+version+'/fs/'+module+'/'+filename
    else:self.send_error(404);print('Unexpected fetch',name,flush=True);return
    local=BASE/'download-cache'/name
    if not local.is_file():

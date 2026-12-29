@@ -72,9 +72,13 @@ class BackupSelectionTests(unittest.TestCase):
     def test_scan_is_bounded_and_does_not_hash_files(self):
         self.backup(self.root/'a.img');self.backup(self.root/'b.img')
         from unittest.mock import patch
+        import contextlib,io
         with patch('restore_preflight.digest_file',side_effect=AssertionError('must not hash')):
             found,limited=appliance.discover_backups([self.root],limit=1)
         self.assertTrue(limited);self.assertLessEqual(len(found),1)
+        with contextlib.redirect_stdout(io.StringIO()) as out,patch.object(appliance,'discover_backups',return_value=(found,True)),patch('builtins.input',return_value='0'):
+            appliance.choose_backup([self.root])
+        self.assertNotIn('Search limit',out.getvalue())
 
     def test_incomplete_backup_is_never_offered_even_with_valid_header(self):
         path=self.backup(self.root/'incomplete.img.partial')

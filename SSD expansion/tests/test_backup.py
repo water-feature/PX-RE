@@ -31,6 +31,8 @@ class StreamTests(unittest.TestCase):
 class CreationTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
+        hashes=patch('backup.partition_hashes',return_value={'ProphetX':'a'*64,'ProphetXBackup':'b'*64,'startup.sh':'c'*64})
+        self.hashes=hashes.start();self.addCleanup(hashes.stop)
         self.source=self.root/'source';self.source.write_bytes(bytes(range(256))*64);self.destination=self.root/'output';self.destination.mkdir()
         self.identity={'path':str(self.source),'bytes':self.source.stat().st_size,'rdev':self.source.stat().st_rdev,'model':'PX source','serial':'TEST','major_minor':'0:0'}
     def create(self,**kwargs):
@@ -47,8 +49,18 @@ class CreationTests(unittest.TestCase):
         image=self.destination/result['image'];self.assertEqual(image.parent,self.destination)
         self.assertEqual(image.read_bytes(),before);self.assertEqual(self.source.read_bytes(),before)
         self.assertEqual(result['sha256'],hashlib.sha256(before).hexdigest())
+        self.assertEqual(result['application_sha256'],self.hashes.return_value)
         self.assertTrue(image.with_name(image.name+'.sha256').exists());self.assertEqual(json.loads(image.with_name(image.name+'.json').read_text())['status'],'complete')
         self.assertFalse(list(self.destination.glob('*.partial')))
+    def test_verification_failure_keeps_partial(self):
+        self.hashes.side_effect=[{'ProphetX':'a'},{'ProphetX':'b'}]
+        with self.assertRaisesRegex(RestoreError,'differs.*ProphetX'):self.create()
+        self.assertEqual(len(list(self.destination.iterdir())),1)
+        self.assertTrue(next(self.destination.iterdir()).name.endswith('.partial'))
+    def test_unreadable_backup_never_published(self):
+        self.hashes.side_effect=[{},RestoreError('mount failed')]
+        with self.assertRaisesRegex(RestoreError,'mount failed'):self.create()
+        self.assertFalse(list(self.destination.glob('*.img')))
     def test_insufficient_space_does_not_open_the_source_or_create_output(self):
         with patch('backup.shutil.disk_usage',return_value=type('Space',(),{'free':0})()),patch('backup.os.open') as opened,self.assertRaisesRegex(RestoreError,'free space'):self.create()
         opened.assert_not_called();self.assertEqual(list(self.destination.iterdir()),[])
@@ -104,7 +116,7 @@ class DestinationTests(unittest.TestCase):
             item={'disk':{'path':str(disk),'size':10000,'maj:min':'0:0'},'path':str(disk),'fstype':'ext4','token':(1,)}
             fresh={'blockdevices':[{'path':str(disk),'ro':False,'mountpoints':[],'fstype':'ext4','maj:min':'0:0'}]}
             def run(args,**kwargs):
-                if args[0]=='mount':important.write_text('preserve this')
+                if args[0]=='mount':important.write_text('preserve this');return type('R',(),{'returncode':0,'stderr':''})()
                 if args[0]=='umount':raise subprocess.CalledProcessError(1,args)
             with patch('backup_destinations.disk_token',return_value=(1,)),patch('backup_destinations.TargetMonitor'),patch('backup_destinations.tempfile.mkdtemp',return_value=str(mountpoint)),patch('backup_destinations.subprocess.check_output',return_value=json.dumps(fresh)),patch('backup_destinations.subprocess.run',side_effect=run),patch.object(Path,'read_text',return_value=''),contextlib.redirect_stdout(io.StringIO()):
                 with self.assertRaises(subprocess.CalledProcessError):
@@ -263,10 +275,55 @@ class PublicationTests(unittest.TestCase):
         with patch('backup.layout_from_mbr'),self.assertRaises(backup.BackupCompletionError):
             with contextlib.redirect_stderr(io.StringIO()):backup.complete_backup(backup.BackupCompletion(image,result))
         self.assertEqual(final.read_bytes(),b'owner data');self.assertFalse(list(self.destination.glob('*.sha256')))
-    def test_backup_choices_hide_rejections_and_log_them(self):
+    def test_no_destination_shows_destination_rejections_and_logs_both(self):
         source=dict(self.identity)
         source.update(serial='TEST',model='PX')
-        with patch('backup.sources',return_value=([source],[('/dev/system','in use')])),patch('backup_destinations.destinations',return_value=([],[('/dev/nope','unsupported')])),patch('backup.log_rejections') as log,contextlib.redirect_stdout(io.StringIO()) as out,contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(backup.guided([]),1)
-        self.assertNotIn('/dev/system',out.getvalue());self.assertNotIn('/dev/nope',out.getvalue());self.assertEqual(log.call_count,2)
+        with patch('backup.sources',return_value=([source],[('/dev/system','in use')])),patch('backup_destinations.destinations',return_value=([],[('/dev/nope','unsupported')])),patch('backup.log_rejections') as log,patch('builtins.input',return_value='0'),contextlib.redirect_stdout(io.StringIO()) as out,contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(backup.guided([]),0)
+        self.assertNotIn('/dev/system',out.getvalue());self.assertIn('/dev/nope: unsupported',out.getvalue());self.assertEqual(log.call_count,2)
         self.assertIn('GiB',out.getvalue())
+
+class PartitionDiscoveryTests(unittest.TestCase):
+    def test_partition_tree_requested_for_scan_and_mount(self):
+        disk={'path':'/dev/nvme0n1','type':'disk','size':500000000000,'maj:min':'259:0','serial':'TEST'}
+        part={'path':'/dev/nvme0n1p1','type':'part','size':499000000000,'maj:min':'259:1','fstype':'ntfs'}
+        def lsblk(cmd,**kwargs):
+            # Without NAME or --tree, util-linux emits partitions as peers.
+            nodes=[dict(disk,children=[part])] if '--tree' in cmd else [disk,part]
+            return json.dumps({'blockdevices':nodes})
+        with patch('backup_destinations.subprocess.check_output',side_effect=lsblk),patch('backup_destinations.disk_token',return_value=1),patch.object(Path,'read_text',return_value='Filename\n'),patch('backup_destinations.TargetMonitor'),patch('backup_destinations.subprocess.run',return_value=Mock(returncode=0,stderr='')) as run:
+            items,_=backup_destinations.destinations({'path':'/dev/sda','bytes':240000000000},[])
+            self.assertEqual([x['path'] for x in items],[part['path']])
+            with patch.object(Path,'stat',return_value=Mock(st_rdev=1)),patch.object(Path,'exists',return_value=False),patch.object(Path,'is_mount',return_value=False):
+                with backup_destinations.destination_root(items[0]):pass
+            self.assertIn(part['path'],run.call_args_list[0].args[0])
+
+class RescanTests(unittest.TestCase):
+    def test_rescan_and_low_space_return_to_list(self):
+        source={'path':'/dev/source','bytes':240000000000,'model':'PX','serial':'TEST'}
+        share={'kind':'share','label':'New drive'}
+        scans=[([],[]),([share],[('/dev/other','BitLocker')]),([share],[])]
+        with patch('backup.sources',return_value=([source],[])),patch('backup.source_identity',return_value=source),patch('backup_destinations.destinations',side_effect=scans) as scan,patch('backup_destinations.destination_root',return_value=contextlib.nullcontext((Path('/tmp'),lambda:None))),patch('backup.shutil.disk_usage',return_value=Mock(free=1000)),patch('backup.create_backup') as copy,patch('backup.log_rejections'),patch('builtins.input',side_effect=['R','1','0']),contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(backup.guided([]),0)
+        self.assertEqual(scan.call_count,3)
+        copy.assert_not_called()
+        for text in ['No backup destination','New drive','BitLocker','Not enough free space']:
+            self.assertIn(text,output.getvalue())
+
+    def test_lowercase_yes_and_dirty_ntfs_error_handling(self):
+        source={'path':'/dev/source','bytes':100,'model':'PX','serial':'TEST'}
+        share={'kind':'share','label':'Good drive'}
+        with patch('backup.sources',return_value=([source],[])),patch('backup.source_identity',return_value=source),patch('backup_destinations.destinations',return_value=([share],[])),patch('backup_destinations.destination_root',side_effect=[RestoreError('Could not mount NTFS drive /dev/sdb1: chkdsk /f'),contextlib.nullcontext((Path('/tmp'),lambda:None))]),patch('backup.shutil.disk_usage',return_value=Mock(free=10**9)),patch('backup.create_backup',return_value={'image':'x.img','sha256':'0'*64}) as copy,patch('backup.log_rejections'),patch('builtins.input',side_effect=['1','1','yes','']),contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(backup.guided([]),0)
+        copy.assert_called_once()
+        self.assertIn('chkdsk /f',output.getvalue())
+
+    def test_ntfs_mount_failure_gives_actionable_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            disk=Path(tmp)/'disk';disk.touch();mountpoint=Path(tmp)/'mnt';mountpoint.mkdir()
+            item={'disk':{'path':str(disk),'size':10000,'maj:min':'0:0'},'path':str(disk),'fstype':'ntfs','token':(1,)}
+            fresh={'blockdevices':[{'path':str(disk),'ro':False,'mountpoints':[],'fstype':'ntfs','maj:min':'0:0'}]}
+            fail=Mock(returncode=32,stderr='wrong fs type, bad option, bad superblock')
+            with patch('backup_destinations.disk_token',return_value=(1,)),patch('backup_destinations.TargetMonitor'),patch('backup_destinations.tempfile.mkdtemp',return_value=str(mountpoint)),patch('backup_destinations.subprocess.check_output',return_value=json.dumps(fresh)),patch('backup_destinations.subprocess.run',return_value=fail),patch.object(Path,'read_text',return_value=''):
+                with self.assertRaisesRegex(RestoreError,'chkdsk /f'):
+                    with backup_destinations.mounted_volume(item,True):pass

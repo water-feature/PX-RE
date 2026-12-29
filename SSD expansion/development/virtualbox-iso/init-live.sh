@@ -15,7 +15,7 @@ fail() {
     echo 'A diagnostics shell follows.'
     exec /bin/sh
 }
-for module in loop squashfs overlay iso9660 sr_mod sd_mod ata_piix ahci virtio_pci virtio_blk virtio_scsi usb_storage uas xhci_pci ehci_pci uhci_hcd; do
+for module in loop squashfs overlay iso9660 fat vfat nls_cp437 nls_iso8859_1 nvme xhci_hcd ehci_hcd sr_mod sd_mod ata_piix ahci virtio_pci virtio_blk virtio_scsi usb_storage uas xhci_pci ehci_pci uhci_hcd; do
     modprobe "$module" 2>/dev/null || true
 done
 mdev -s
@@ -24,13 +24,14 @@ count=0
 while [ "$count" -lt 20 ]; do
     for disk in /dev/sr* /dev/sd* /dev/nvme*n* /dev/mmcblk* /dev/vd*; do
         [ -b "$disk" ] || continue
-        if mount -t iso9660 -o ro "$disk" /run/px/iso 2>/dev/null; then
+        for fs in iso9660 vfat; do
+            mount -t "$fs" -o ro,nosuid,nodev,noexec "$disk" /run/px/iso 2>/dev/null || continue
             if [ -f /run/px/iso/px/rootfs.squashfs ]; then
                 found=yes
-                break
+                break 2
             fi
-            umount /run/px/iso
-        fi
+            umount /run/px/iso || fail "unable to release $disk"
+        done
     done
     [ "$found" = yes ] && break
     count=$((count+1))
@@ -38,7 +39,35 @@ while [ "$count" -lt 20 ]; do
     mdev -s
 done
 [ "$found" = yes ] || fail 'the live ISO payload was not found'
-mount -t squashfs -o loop,ro /run/px/iso/px/rootfs.squashfs /run/px/lower || fail 'the live filesystem could not be read'
+# These constants are filled in after the release SquashFS is built.
+expected='@PX_SHA256@'
+size=@PX_BYTES@
+source=/run/px/iso/px/rootfs.squashfs
+copy=/run/px/rootfs.squashfs
+payload=$source
+mode=media
+[ "$(stat -c %s "$source")" = "$size" ] || fail 'live filesystem size mismatch'
+# Reserve 1.25 GiB for Linux, the overlay, maintenance VM and verification.
+available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+node=/sys/class/block/${disk##*/}
+[ ! -f "$node/partition" ] || node=$node/..
+if [ "${available:-0}" -ge "$((1310720 + (size + 1023) / 1024))" ] &&
+   cat "$node/diskseq" > /run/px/boot-diskseq && [ -s /run/px/boot-diskseq ]; then
+    echo 'Copying the live filesystem to RAM. Keep the boot drive connected...'
+    if cp "$source" "$copy"; then
+        payload=$copy
+    else
+        rm -f "$copy"
+    fi
+fi
+echo 'Checking the live filesystem...'
+digest=$(sha256sum "$payload") || fail 'cannot read the live filesystem'
+[ "${digest%% *}" = "$expected" ] || fail 'live filesystem checksum mismatch'
+mount -t squashfs -o loop,ro "$payload" /run/px/lower || fail 'the live filesystem could not be read'
+if [ "$payload" = "$copy" ] && umount /run/px/iso; then
+    mode=ram
+fi
+echo "$mode" > /run/px/boot-mode || fail 'cannot record boot media status'
 mount -t overlay overlay -o lowerdir=/run/px/lower,upperdir=/run/px/cow/upper,workdir=/run/px/cow/work /sysroot || fail 'the temporary workspace could not be opened'
 mkdir -p /sysroot/run /sysroot/dev /sysroot/proc /sysroot/sys
 mount --move /run /sysroot/run || fail 'workspace handoff failed'

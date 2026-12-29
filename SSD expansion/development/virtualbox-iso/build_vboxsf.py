@@ -46,7 +46,7 @@ print('DISPLAY',[(str(p),p.read_text()) for p in Path('/sys/class/graphics').glo
 subprocess.run(['ip','link','set','eth0','up'],check=True)
 subprocess.run(['udhcpc','-i','eth0','-n','-q','-t','10'],check=True)
 Path('/etc/apk/repositories').write_text(REPOS)
-subprocess.run(['apk','add','--no-cache','--virtual','.px-vboxsf-build','build-base','linux-virt-dev'],check=True)
+subprocess.run(['apk','add','--no-cache','--virtual','.px-vboxsf-build','build-base','linux-lts-dev'],check=True)
 subprocess.run(['cp','-r','/mnt/backup-share-0','/tmp/vboxsf-source'],check=True)
 subprocess.run(['make','-C','/lib/modules/'+KERNEL+'/build','M=/tmp/vboxsf-source','-j2','modules'],check=True)
 print(subprocess.check_output(['modinfo','/tmp/vboxsf-source/vboxsf.ko'],text=True))

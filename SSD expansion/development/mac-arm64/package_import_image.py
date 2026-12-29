@@ -4,6 +4,7 @@ import hashlib,json,shutil,subprocess,uuid
 BASE=Path(__file__).resolve().parent
 
 def publish_delivery(final,report):
+    (BASE/'archive').mkdir(exist_ok=True)
     root=BASE.parents[1];delivery=root/'SSD-Tool-for-Mac';delivery.mkdir(exist_ok=True)
     target=delivery/'Prophet-X-SSD-Tool.qcow2'
     if target.exists():

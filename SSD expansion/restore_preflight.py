@@ -37,10 +37,12 @@ def layout_from_mbr(m,size):
     if any(p!=(0,0,0,0) for p in parts[2:]):raise RestoreError('Unexpected extra MBR partitions.')
     return {'bytes':size,'sample_start':start,'sample_length':length,'sample_end':start+length-1}
 
-def verify_inputs(backup,maintenance):
+def verify_inputs(backup,maintenance,*,built_sha256=None):
     identities={str(p):file_identity(p) for p in (backup,maintenance)}
     layout=backup_layout(backup)
-    if digest_file(maintenance)!=BOOT_SHA256:raise RestoreError('Maintenance boot image differs from the tested reference.')
+    expected=BOOT_SHA256 if built_sha256 is None else built_sha256
+    if digest_file(maintenance)!=expected:
+        raise RestoreError('Maintenance image changed after building.' if built_sha256 is not None else 'Maintenance boot image differs from the tested reference.')
     for p,identity in identities.items():
         if file_identity(p)!=identity:raise RestoreError('An input changed during verification: '+p)
     return layout,identities
@@ -85,6 +87,14 @@ def device_serial(major_minor,sys_root):
     except (OSError,UnicodeError):pass
     return ''
 
+def is_boot_disk(major_minor,sys_root=Path('/sys'),marker=Path('/run/px/boot-diskseq')):
+    # A removed boot stick's device name may be reused by the next USB SSD.
+    if not marker.exists():return False
+    try:sequence=marker.read_text().strip()
+    except FileNotFoundError:return False
+    if not sequence:return False
+    return sequence==(sys_root/'dev/block'/major_minor/'diskseq').read_text().strip()
+
 def inspect_target(path,minimum,run=subprocess.run,sys_root=Path('/sys'),swaps_path=Path('/proc/swaps'),source=False):
     path=Path(path).resolve();s=path.stat()
     if not stat.S_ISBLK(s.st_mode):raise RestoreError('Select a Linux whole-disk block device, not a partition or file.')
@@ -94,6 +104,7 @@ def inspect_target(path,minimum,run=subprocess.run,sys_root=Path('/sys'),swaps_p
     if len(roots)!=1:raise RestoreError('Ambiguous target device.')
     n=roots[0]
     if n['type']!='disk' or Path(n['path']).resolve()!=path:raise RestoreError('Target must be a whole disk.')
+    if is_boot_disk(n['maj:min'],sys_root):raise RestoreError('This is the boot drive.')
     model=(n.get('model') or '').strip();serial=(n.get('serial') or '').strip()
     if not serial:serial=device_serial(n['maj:min'],sys_root)
     virtualbox_identity={}

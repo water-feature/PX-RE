@@ -1,6 +1,8 @@
 # Repairing the Prophet X QNX application with QEMU
 
-For routine [SSD recovery](../RECOVERY.md#ssd--qnx-recovery), restore a verified full-disk backup or refit the unchanged original SSD.
+For routine [SSD recovery](../RECOVERY.md#ssd--qnx-recovery), [restore a verified full-disk backup](README.md#3-restore-and-expand-to-the-replacement-ssd) or refit the unchanged original SSD.
+
+In v1.1, confirming `ERASE` starts a whole-disk restore and formatting follows automatically after the partition check. To preserve current samples on the affected SSD, use the manual repair procedure below instead. The PC boot-stick removal message applies only to the live ISO. Leave the backup drive and any VM system disk connected.
 
 This procedure is for a known application failure when the boot partition and sample filesystem are intact and you want to preserve newer data. **You still need a backup image** to build the maintenance image and attach a second disk in QEMU.
 

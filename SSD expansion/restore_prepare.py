@@ -3,7 +3,6 @@ import importlib.util, os, platform, shutil, subprocess, tempfile
 from pathlib import Path
 from restore_preflight import RestoreError, backup_layout, digest_file, file_identity
 
-BOOT_FILE_SHA256='6a5124d8ee0eb6ad7561bf394e3c7469115dc6184e397d34ea7e3b72f8f6fccc'
 
 def build_tools():
     prefix='' if platform.machine() in ('x86_64','i386','i686') else 'x86_64-linux-gnu-'
@@ -31,9 +30,9 @@ def prepare(backup,session,tools):
             if r.returncode:raise RestoreError('Cannot read the backup boot partition. Linux needs the QNX6 driver; try sudo modprobe qnx6. Details: '+r.stderr.strip())
             mounted=True
             source=Path(mountdir)/'.boot/x86_64-generic.bin'
-            if source.stat().st_size!=9278800:raise RestoreError('Unsupported original boot-file size.')
+            if not 0xf30+48 <= source.stat().st_size <= 32*1024**2:raise RestoreError('Unsupported original boot-file size.')
+            source_sha256=digest_file(source)
             with source.open('rb') as src,boot.open('xb') as dst:shutil.copyfileobj(src,dst)
-            if digest_file(boot)!=BOOT_FILE_SHA256:raise RestoreError('Unsupported original boot-file SHA-256; preparation stopped.')
         finally:
             try:
                 if mounted:subprocess.run(['umount',mountdir],check=True)
@@ -45,5 +44,6 @@ def prepare(backup,session,tools):
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     with (session/'maintenance-build.log').open('w') as log:
         import contextlib
-        with contextlib.redirect_stdout(log):module.build(boot,session/'maintenance',*tools)
-    return session/'maintenance/px-maintenance-vm-boot.img'
+        with contextlib.redirect_stdout(log):
+            expected=module.build(boot,session/'maintenance',*tools,source_sha256=source_sha256)
+    return session/'maintenance/px-maintenance-vm-boot.img',expected

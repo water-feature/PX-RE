@@ -4,7 +4,7 @@ import ctypes,os,re,shutil,subprocess,sys
 from pathlib import Path
 sys.path.insert(0,'/opt/px-restore')
 
-OPENING_TEXT='Prophet X SSD tool\nCreate a backup image of your SSD and restore it to second SSD up to 2TB in size'
+OPENING_TEXT='Prophet X SSD tool v1.1\nBack up your SSD or restore it to a replacement SSD up to 2 TB.'
 
 BANNER='######################################################################################################################################\n#################################################################################################################-  ##################\n#################################################################################################################    ######-##########\n#####           ###            ###+            ###           ###  ########  +##   ........+##            #########-  .#--#############\n#####  #######+ -##  ########  .##  +########. -##  .######-  ##  ########  +##  +################  ###############+   ###############\n#####   .....   ###   ......   ###  +########. -##   .....   +##            +##           ########  #############-  ##.  #############\n#####  +###########  +######+  .##  -########  -##  -###########  ########  +##  #################  ##########+   ######-  ###########\n#####  ############  ########-  ###            ###  +###########  ########  +##           .#######  ########+   ###########- .########\n############################################################################################################--+################-######\n######################################################################################################################################'
 
@@ -16,7 +16,7 @@ def ask(prompt):
 
 def prepare_console():
     # Activate the actual framebuffer; changing stty columns alone cannot stop
-    # wrapping on an 80-column VGA display. Boot media requests 1072px graphics (134 columns).
+    # wrapping on an 80-column VGA display.
     if not sys.stdout.isatty():return
     for module in ('simpledrm','virtio_gpu','vboxvideo','vmwgfx'):
         try:subprocess.run(['modprobe',module],capture_output=True,timeout=5)
@@ -113,7 +113,6 @@ def choose_backup(locations):
     print('Choose the backup you have already verified:',flush=True)
     for number,item in enumerate(found,1):
         print(f'{number}. {item["label"]} — {item["bytes"]/1_000_000_000:.1f} GB',flush=True)
-    if limited:print('Search limit reached. Share the folder containing the backup directly to narrow the list.',flush=True)
     print('0. Back',flush=True)
     try:choice=ask('Backup number: ').strip()
     except EOFError:return None
@@ -129,11 +128,17 @@ def choose_backup(locations):
 
 def main():
     prepare_console()
-    print('\n'+BANNER+'\n\n'+OPENING_TEXT+'\n',flush=True)
+    banner=BANNER if shutil.get_terminal_size().columns>=max(map(len,BANNER.splitlines())) else 'PROPHET X'
+    print('\n'+banner+'\n\n'+OPENING_TEXT+'\n',flush=True)
     subprocess.run(['modprobe','9pnet_virtio'],capture_output=True)
     subprocess.run(['modprobe','virtiofs'],capture_output=True)
     locations=shares()
-    if not locations:print('Share the folder containing your backup or attach its backup storage disk. No Linux path is needed.',flush=True)
+    mode=Path('/run/px/boot-mode')
+    if mode.exists():
+        try:in_ram=mode.read_text().strip()=='ram'
+        except OSError:in_ram=False
+        print('Running entirely from RAM. You may now remove the boot USB stick.' if in_ram else
+              'Boot media required. Leave the boot USB stick connected until shutdown.',flush=True)
     while True:
         print('\n1. Restore/expand from an existing verified backup\n2. Create a backup from an SSD\n3. Shut down\n4. Diagnostics shell',flush=True)
         try:choice=ask('Choose: ').strip()
@@ -145,9 +150,9 @@ def main():
                 with read_only_backup_roots(locations) as roots:
                     backup=choose_backup(roots)
                     if backup is not None:
-                        roots.keep_for(backup)
+                        owned_root=roots.keep_for(backup)
                         import restore
-                        restore.main(['--backup',str(backup)])
+                        restore.main(['--backup',str(backup)],owned_root=owned_root)
             except (RestoreError,OSError,ValueError,subprocess.SubprocessError) as error:print('Restore stopped: '+str(error),flush=True)
         elif choice=='2':
             import backup as backup_tool

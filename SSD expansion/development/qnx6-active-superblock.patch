@@ -1,0 +1,13 @@
+--- a/fs/qnx6/inode.c
++++ b/fs/qnx6/inode.c
+@@ -406,6 +406,10 @@
+ 		pr_info("superblock #2 active\n");
+ 	}
+ mmi_success:
++	/* Use the retained superblock for both metadata checks and inode roots.
++	 * The first buffer may already have been released when #2 is newer.
++	 */
++	sb1 = qs->sb;
+ 	/* sanity check - limit maximum indirect pointer levels */
+ 	if (sb1->Inode.levels > QNX6_PTR_MAX_LEVELS) {
+ 		pr_err("too many inode levels (max %i, sb %i)\n",

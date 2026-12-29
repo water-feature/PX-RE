@@ -1,7 +1,7 @@
 """Existing destination-volume roots; no formatting, repartitioning or path entry."""
 import contextlib,json,os,stat,subprocess,tempfile
 from pathlib import Path
-from restore_preflight import RestoreError,walk,device_serial
+from restore_preflight import RestoreError,walk,device_serial,is_boot_disk
 from restore import TargetMonitor
 
 FILESYSTEMS={'ntfs':'ntfs3','exfat':'exfat','ext4':'ext4','ext3':'ext3','ext2':'ext2','vfat':'vfat'}
@@ -24,28 +24,36 @@ def destinations(source,shares,writable=True):
             if info['fstype'] not in ('9p','vboxsf','virtiofs'):continue
             found.append({'kind':'share','path':str(share),'info':info,'label':info['source']+' (shared disk/folder root)'})
         except (OSError,ValueError,subprocess.SubprocessError):continue
-    command=['lsblk','--json','--bytes','--output','PATH,TYPE,SIZE,MODEL,SERIAL,FSTYPE,LABEL,MOUNTPOINTS,RO,MAJ:MIN']
+    command=['lsblk','--json','--tree','--bytes','--output','PATH,TYPE,SIZE,MODEL,SERIAL,FSTYPE,LABEL,MOUNTPOINTS,RO,MAJ:MIN']
     nodes=json.loads(subprocess.check_output(command,text=True))['blockdevices']
     swaps={line.split()[0] for line in Path('/proc/swaps').read_text().splitlines()[1:] if line.split()}
     for disk in nodes:
         if disk['type']!='disk' or Path(disk['path']).resolve()==Path(source['path']).resolve():continue
+        if is_boot_disk(disk['maj:min']):continue
         disk['serial']=(disk.get('serial') or '').strip() or device_serial(disk['maj:min'],Path('/sys'))
+        label=f"{disk.get('model') or 'Disk'} ({int(disk['size'])/1e9:.1f} GB)"
         reason=''
         for node in walk(disk):
             if (node.get('ro') and writable) or any(node.get('mountpoints') or []):reason='Disk is read-only or in use by Linux.'
             holders=Path('/sys/dev/block')/node['maj:min']/'holders'
             if node['path'] in swaps or (holders.exists() and any(holders.iterdir())):reason='Disk contains swap or is held by another device.'
         if reason:
-            rejected.append((disk['path'],reason));continue
+            rejected.append((disk['path'],label+' — '+reason));continue
         volumes=[n for n in walk(disk) if n.get('fstype') in FILESYSTEMS]
-        if not volumes:rejected.append((disk['path'],'No supported existing filesystem; use NTFS, exFAT or a Linux filesystem. Nothing will be formatted.'))
+        for node in walk(disk):
+            fs=node.get('fstype')
+            if fs in FILESYSTEMS or (not fs and node.get('children')):continue
+            if str(fs).lower()=='bitlocker':reason='BitLocker encrypted. Use an unencrypted backup drive.'
+            elif fs:reason=f'Unsupported filesystem: {fs}.'
+            else:reason='No recognised filesystem. If just connected, wait and rescan.'
+            rejected.append((node['path'],label+' — '+reason))
         if volumes:
             try:token=disk_token(disk)
             except (OSError,RestoreError) as error:
                 rejected.append((disk['path'],str(error)));continue
         for node in volumes:
             if node['fstype']=='vfat' and writable and source['bytes']>4294967295:
-                rejected.append((node['path'],'FAT32 cannot hold this backup as one file. Use exFAT or NTFS.'));continue
+                rejected.append((node['path'],'FAT32 cannot hold this backup as one file. Use exFAT or NTFS. '+label));continue
             found.append({'kind':'volume','path':node['path'],'fstype':node['fstype'],'disk':disk,'token':token,'label':f'{disk.get("model") or disk["path"]} — {node.get("label") or node["path"]}, {node["fstype"]}, {int(node["size"])/1e9:.1f} GB'})
     return found,rejected
 
@@ -77,7 +85,7 @@ def mounted_volume(item,writable,allowed_mounts=()):
     directory=Path(tempfile.mkdtemp(prefix='px-backup-output-' if writable else 'px-backup-input-'))
     mounted=False
     try:
-        fresh=json.loads(subprocess.check_output(['lsblk','--json','--output','PATH,RO,MOUNTPOINTS,FSTYPE,MAJ:MIN',str(path)],text=True))['blockdevices'][0]
+        fresh=json.loads(subprocess.check_output(['lsblk','--json','--tree','--output','PATH,RO,MOUNTPOINTS,FSTYPE,MAJ:MIN',str(path)],text=True))['blockdevices'][0]
         for n in walk(fresh):
             if (n.get('ro') and writable) or any(point and point not in allowed_mounts for point in n.get('mountpoints') or []):raise RestoreError('Backup disk became mounted, read-only or otherwise in use.')
         chosen=next((n for n in walk(fresh) if n['path']==item['path']),None)
@@ -87,13 +95,20 @@ def mounted_volume(item,writable,allowed_mounts=()):
             holders=Path('/sys/dev/block')/n['maj:min']/'holders'
             if n['path'] in swaps or (holders.exists() and any(holders.iterdir())):raise RestoreError('Backup disk is now used by swap or another device.')
         monitor.check()
-        subprocess.run(['mount','-t',FILESYSTEMS[item['fstype']],'-o','rw' if writable else 'ro',item['path'],str(directory)],check=True)
+        result=subprocess.run(['mount','-t',FILESYSTEMS[item['fstype']],'-o','rw' if writable else 'ro',item['path'],str(directory)],capture_output=True,text=True)
+        if result.returncode:
+            detail=(result.stderr or '').strip() or f'exit status {result.returncode}'
+            if item['fstype']=='ntfs':
+                raise RestoreError(f'Could not mount NTFS drive {item["path"]} ({detail}). The NTFS volume may be marked dirty or locked by Windows. On Windows, run "chkdsk /f" on this drive and use Safely Remove Hardware before unplugging (or shut Windows down fully with Shift+Shut down), or use an exFAT drive.')
+            raise RestoreError(f'Could not mount {item["path"]}: {detail}')
         mounted=True;monitor.check()
         yield directory,monitor.check
-        monitor.check()
+        if writable:monitor.check()
     finally:
         try:
-            if mounted:subprocess.run(['umount',str(directory)],check=True)
+            if mounted:
+                umount=subprocess.run(['umount',str(directory)],capture_output=True,text=True)
+                if umount.returncode and writable:raise subprocess.CalledProcessError(umount.returncode,umount.args,umount.stdout,umount.stderr)
         finally:
             monitor.close()
             # Never use TemporaryDirectory/rmtree on a mountpoint. If unmount
@@ -106,10 +121,13 @@ class BackupRoots(list):
     def keep_for(self,image):
         image=Path(image).resolve(strict=True)
         if not any(image.is_relative_to(Path(root).resolve()) for root in self):raise RestoreError('Selected backup is outside the discovered storage roots.')
+        selected=None
         for directory,stack in self.mounted:
             if not image.is_relative_to(directory.resolve()):
                 stack.close()
                 if directory in self:self.remove(directory)
+            else:selected=directory
+        return selected
 
 @contextlib.contextmanager
 def read_only_backup_roots(shares):

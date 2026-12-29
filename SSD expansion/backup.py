@@ -3,7 +3,7 @@
 import argparse,ctypes,datetime,errno,multiprocessing,hashlib,json,os,re,shutil,stat,subprocess,sys,tempfile,time,uuid
 from pathlib import Path
 from restore_preflight import RestoreError,inspect_target,layout_from_mbr
-from restore import TargetMonitor
+from restore import TargetMonitor,partition_hashes
 
 CHUNK=4*1024*1024
 
@@ -283,7 +283,7 @@ def create_backup(identity,directory,destination_check=lambda:None,interactive=F
         if source_identity(identity['path'])!=identity:raise RestoreError('Source SSD identity or usage changed before backup.')
         if os.fstat(source_fd).st_rdev!=identity['rdev']:raise RestoreError('Source SSD changed while opening it.')
         monitor=TargetMonitor(identity,failure_message='Source SSD disconnected or changed. Backup stopped.')
-        layout_from_mbr(os.pread(source_fd,512,0),identity['bytes'])
+        source_layout=layout_from_mbr(os.pread(source_fd,512,0),identity['bytes'])
         output_fd=os.open(partial,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
         print('\nCopying\nReading source SSD without writing to it. New file: '+name,flush=True)
         next_usage=0
@@ -296,9 +296,23 @@ def create_backup(identity,directory,destination_check=lambda:None,interactive=F
         digest=guarded_copy(source_fd,output_fd,identity['bytes'],check,progress,directory);data_copied=True
         progress.finish();os.close(output_fd);output_fd=None
         if partial.stat().st_size!=identity['bytes']:raise RestoreError('Backup output size differs from the source disk.')
-        with partial.open('rb') as output:layout_from_mbr(output.read(512),identity['bytes'])
+        print('Checking application files against the original SSD. Keep both drives connected.',flush=True)
+        check()
+        with partial.open('rb') as output:
+            image_layout=layout_from_mbr(output.read(512),identity['bytes'])
+            if image_layout!=source_layout:raise RestoreError('Saved partition layout differs from source.')
+            try:
+                hashes=partition_hashes(source_fd,source_layout,None)
+                check()
+                saved=partition_hashes(output.fileno(),image_layout,None)
+            except RestoreError as exc:
+                raise RestoreError(f'Could not verify backup: {exc}') from exc
+            check()
+            for filename,digest_value in hashes.items():
+                if saved[filename]!=digest_value:raise RestoreError('Backup file differs from original SSD: '+filename)
+        print('Application file hashes match the original SSD.',flush=True)
         if source_identity(identity['path'])!=identity:raise RestoreError('Source changed before backup completion.')
-        result={'status':'complete','image':name,'bytes':identity['bytes'],'sha256':digest,'source':identity,'method':'Single read-only source pass with streaming SHA-256; destination fsync completed','source_modified':False}
+        result={'status':'complete','image':name,'bytes':identity['bytes'],'sha256':digest,'source':identity,'application_sha256':hashes,'method':'Streaming SHA-256; destination fsync and three-file readback completed','source_modified':False}
     except BaseException:
         progress.finish()
         print(('\nCopy finished, but completion checks failed.' if data_copied else '\nBackup copy interrupted.')+
@@ -344,22 +358,45 @@ def guided(shares):
             answer=ask('Source SSD number (0 cancels): ').strip()
             if not answer.isdigit() or not 1<=int(answer)<=len(available):return 0
             source=available[int(answer)-1]
-        print('\nBackup destination',flush=True)
-        outputs,rejected=destinations(source,shares)
-        log_rejections('Destination',rejected)
-        if not outputs:raise RestoreError('No backup destination found. Attach a separate existing NTFS/exFAT/Linux volume, or share the destination disk root with host Read-only disabled. No disk will be formatted.')
-        print('Choose the disk whose root folder will receive the backup. Existing files are kept.',flush=True)
-        for number,disk in enumerate(outputs,1):print(f'{number}. {disk["label"]}',flush=True)
-        answer=ask('Backup destination number (0 cancels): ').strip()
-        if not answer.isdigit() or not 1<=int(answer)<=len(outputs):return 0
-        destination=outputs[int(answer)-1]
-        if destination['kind']=='volume':print('A raw-mapped destination must be offline in Windows so only this VM uses its filesystem. A writable host share is the alternative.',flush=True)
-        with destination_root(destination) as (directory,check):
-            free=shutil.disk_usage(directory).free
-            print(f'\nSpace check\nBackup needs {capacity(source["bytes"])} plus 64 MiB; destination has {capacity(free)} free.',flush=True)
-            if free<source['bytes']+64*1024**2:raise RestoreError('Not enough free space on the backup destination. Nothing has been copied.')
-            if ask('Create backup here? Type YES to start: ').strip()!='YES':return 0
-            result=create_backup(source,directory,check,interactive=True)
+        while True:
+            print('\nBackup destinations',flush=True)
+            outputs,rejected=destinations(source,shares)
+            log_rejections('Destination',rejected)
+            if rejected and os.environ.get('PX_BACKUP_DIAGNOSTICS')!='1':
+                print('Unavailable drives and partitions:')
+                for path,reason in rejected:print(f'  {path}: {reason}')
+            print(f'Original SSD {source["path"]} is excluded from destinations.')
+            if outputs:
+                print('Available destinations (free space checked after selection):')
+                for number,disk in enumerate(outputs,1):print(f'{number}. {disk["label"]}')
+            else:
+                print('No backup destination found. Connect an NTFS, exFAT or Linux drive.')
+            print('After connecting a drive, wait for it to spin up, then press R and Enter.')
+            answer=ask('Destination number, R to rescan, or 0 to cancel: ').strip().lower()
+            if answer=='0' or not answer:return 0
+            if answer=='r':
+                if source_identity(source['path'])!=source:raise RestoreError('Original SSD changed. Select it again.')
+                continue
+            if not answer.isdigit() or not 1<=int(answer)<=len(outputs):
+                print('Choose a listed number, R or 0.')
+                continue
+            destination=outputs[int(answer)-1]
+            if destination['kind']=='volume':print('A raw-mapped destination must be offline in Windows so only this VM uses its filesystem. A writable host share is the alternative.',flush=True)
+            try:
+                with destination_root(destination) as (directory,check):
+                    free=shutil.disk_usage(directory).free
+                    print(f'\nSpace check\nBackup needs {capacity(source["bytes"])} plus 64 MiB; destination has {capacity(free)} free.',flush=True)
+                    if free<source['bytes']+64*1024**2:
+                        print('Not enough free space. Nothing copied. Choose another destination.')
+                        continue
+                    if ask('Create backup here? Type YES to start: ').strip().upper()!='YES':return 0
+                    result=create_backup(source,directory,check,interactive=True)
+            except RestoreError as error:
+                if 'Could not mount' in str(error):
+                    print('\n'+str(error)+'\nChoose another destination or fix the drive and rescan.',flush=True)
+                    continue
+                raise
+            break
         print('\nBackup complete in the destination disk root: '+result['image'],flush=True)
         print('SHA-256: '+result['sha256'],flush=True)
         print('DISCONNECT THE PROPHET X SSD before restoring. For an internal SATA connection, shut down the PC before removing it.',flush=True)

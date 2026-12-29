@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Guided Prophet X restore, using a verified backup and the tested maintenance guest."""
-import argparse,json,os,re,selectors,shutil,subprocess,sys,time,uuid,tempfile,socket,stat
+import argparse,json,os,re,select,selectors,shutil,subprocess,sys,time,uuid,tempfile,socket,stat
 from restore_prepare import build_tools,prepare
 from pathlib import Path
-from restore_preflight import RestoreError,backup_layout,boundary,file_identity,inspect_target,verify_inputs
+from restore_preflight import RestoreError,backup_layout,boundary,file_identity,inspect_target,verify_inputs,digest_file
+from backup_nbd import BackupNBDServer,describe_backup_volume
 
 SECTOR_LINE=rb'Total Sectors[ \t]*:[ \t]*([0-9]+)[ \t]*\n'
 
@@ -45,18 +46,44 @@ class TargetMonitor:
 
 class CopyProgress:
     """Actual target write activity from QEMU; no guessed completion percentage."""
-    def __init__(self,path):
+    def __init__(self,path,server,check_devices):
+        self.server=server
+        self.check_devices=check_devices
+        self.pending=b''
         self.socket=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
-        self.socket.settimeout(2)
-        self.socket.connect(str(path))
-        self.stream=self.socket.makefile('rwb',buffering=0)
-        self.stream.readline()  # QMP greeting
-        self.call('qmp_capabilities')
+        try:
+            self.socket.settimeout(60)
+            self.socket.connect(str(path))
+            self.response()  # QMP greeting
+            self.call('qmp_capabilities')
+        except BaseException:
+            self.socket.close()
+            raise
         self.started=None;self.baseline=0;self.tick=0
+
+    def response(self):
+        # A read may already be in flight when the backup disappears. Keep
+        # checking the target and preserve partial JSON across the pause.
+        deadline=self.server.active_time()+60
+        while b'\n' not in self.pending:
+            self.check_devices()
+            if self.server.active_time()>=deadline:
+                raise RestoreError('Timed out waiting for QEMU disk status.')
+            if not select.select([self.socket],[],[],.25)[0]:continue
+            data=self.socket.recv(65536)
+            if not data:raise RestoreError('QEMU disk status connection closed.')
+            self.pending+=data
+        line,self.pending=self.pending.split(b'\n',1)
+        return json.loads(line)
+
     def call(self,command):
-        self.stream.write(json.dumps({'execute':command}).encode()+b'\n')
+        while self.server.reconnecting.is_set():
+            self.check_devices()
+            time.sleep(.25)
+        self.check_devices()
+        self.socket.sendall(json.dumps({'execute':command}).encode()+b'\n')
         while True:
-            response=json.loads(self.stream.readline())
+            response=self.response()
             if response.get('event')=='BLOCK_IO_ERROR':raise RestoreError('Disk I/O error. Restore stopped; the destination is incomplete.')
             if 'error' in response:raise RestoreError('Copy progress query failed: '+str(response['error']))
             if 'return' in response:return response['return']
@@ -83,21 +110,21 @@ class CopyProgress:
         print(('\r' if sys.stdout.isatty() else '')+line,end='' if sys.stdout.isatty() else '\n',flush=True)
     def finish(self):
         if self.started is not None:
-            try:self.update()
-            except (OSError,ValueError,RestoreError):pass
             if sys.stdout.isatty():print(flush=True)
             self.started=None
     def close(self):
-        self.stream.close();self.socket.close()
+        self.socket.close()
 
 class Console:
     def __init__(self,process,log):
-        self.check_health=None;self.copy_progress=None;self.process=process;self.log=log;self.buffer=b'';self.selector=selectors.DefaultSelector()
+        self.check_health=None;self.copy_progress=None;self.is_paused=lambda:False;self.active_time=time.monotonic;self.process=process;self.log=log;self.buffer=b'';self.selector=selectors.DefaultSelector()
         self.selector.register(process.stdout,selectors.EVENT_READ)
     def send(self,line):
         self.process.stdin.write(line.encode()+b'\r');self.process.stdin.flush()
-    def expect(self,pattern,timeout=60,progress=False):
-        pattern=re.compile(pattern,re.M);end=time.monotonic()+timeout;next_progress=time.monotonic()+2;next_health=0
+    def expect(self,pattern,timeout=60,progress=False,wait_message=None):
+        pattern=re.compile(pattern,re.M);end=self.active_time()+timeout
+        next_progress=time.monotonic()+(2 if self.copy_progress and self.copy_progress.started is not None else 60)
+        next_health=0
         while True:
             if self.check_health and time.monotonic()>=next_health:
                 self.check_health();next_health=time.monotonic()+1
@@ -105,16 +132,16 @@ class Console:
             if match:
                 self.buffer=self.buffer[match.end():];return match
             if self.process.poll() is not None:raise RestoreError('Maintenance guest exited unexpectedly; see the session log.')
-            if time.monotonic()>end:raise RestoreError('Timed out waiting for the maintenance guest; see the session log.')
+            if self.active_time()>end:raise RestoreError('Timed out waiting for the maintenance guest; see the session log.')
             for key,_ in self.selector.select(.25):
                 data=os.read(key.fd,65536)
                 if not data:raise RestoreError('Maintenance console closed unexpectedly.')
                 self.log.write(data);self.log.flush();self.buffer=(self.buffer+data.replace(b'\r',b''))[-2_000_000:]
-            if progress and time.monotonic()>=next_progress:
+            if progress and not self.is_paused() and time.monotonic()>=next_progress:
                 if self.copy_progress and self.copy_progress.started is not None:
                     self.copy_progress.update();next_progress=time.monotonic()+2
                 else:
-                    print('Waiting for the maintenance guest; transfer activity is not confirmed.',flush=True);next_progress=time.monotonic()+60
+                    print(wait_message or 'Waiting for the maintenance guest; transfer activity is not confirmed.',flush=True);next_progress=time.monotonic()+60
     def command(self,command,timeout=60):
         marker='PX_CMD_'+uuid.uuid4().hex
         self.send(command+(' ' if command.rstrip().endswith('&') else '; ')+'px_rc=$?; echo '+marker+':$px_rc')
@@ -176,22 +203,66 @@ def run_guest(console,layout,target_bytes,confirm,revalidate,script):
     first=console.expect(rb'(?:(QNX6\s+177[^\n]+\n[\s\S]*?)^PX_CONFIRM_FORMAT|^(PX_RESTORE_FAILED:[0-9]+))\n',300)
     if first[2]:raise RestoreError('Boot copy or target partitioning failed.')
     if not partition_table_matches(first[1],layout['sample_start'],end):raise RestoreError('Target partition boundaries differ from the calculated plan. Formatting stopped.')
-    print(f'Boot area copied. Formatting will use type 179, LBA {layout["sample_start"]}–{end}.',flush=True)
-    revalidate()
-    confirm('FORMAT')
+    print(f'Boot area copied. Formatting sample partition (type 179, LBA {layout["sample_start"]}–{end})…',flush=True)
     revalidate()
     console.send('FORMAT')
-    for marker,message,timeout in [(b'PX_COPY_STARTED','Copying application and sample files…',300),(b'PX_COPY_OK','Copy finished. Checking the read-only target and file counts…',7*24*3600)]:
-        result=console.expect(rb'^('+marker+rb'|PX_RESTORE_FAILED:[0-9]+)\n',timeout,progress=True)
+    for marker,message,timeout,wait_message in [(b'PX_COPY_STARTED','Copying application and sample files…',300,'Still formatting the sample partition…'),(b'PX_COPY_OK','Copy finished. Checking the read-only target and file counts…',7*24*3600,None)]:
+        result=console.expect(rb'^('+marker+rb'|PX_RESTORE_FAILED:[0-9]+)\n',timeout,progress=True,wait_message=wait_message)
         if result[1]!=marker:raise RestoreError('Restore failed or was interrupted. The target is incomplete; rerun from the beginning.')
         if marker==b'PX_COPY_OK' and console.copy_progress:console.copy_progress.finish()
         print(message,flush=True)
         if marker==b'PX_COPY_STARTED' and console.copy_progress:console.copy_progress.start()
-    counts=console.expect(rb'^(?:PX_FILE_COUNTS:([0-9]+):([0-9]+)|(PX_RESTORE_FAILED:[0-9]+))\n',3600,progress=True)
+    counts=console.expect(rb'^(?:PX_FILE_COUNTS:([0-9]+):([0-9]+)|(PX_RESTORE_FAILED:[0-9]+))\n',3600,progress=True,wait_message='Still verifying read-only target and counting files…')
     if counts[3] or int(counts[1])<=0 or counts[1]!=counts[2]:raise RestoreError('File-count or read-only verification failed.')
-    result=console.expect(rb'^(PX_RESTORE_OK|PX_RESTORE_FAILED:[0-9]+)\n',120)
+    result=console.expect(rb'^(PX_RESTORE_OK|PX_RESTORE_FAILED:[0-9]+)\n',300)
     if result[1]!=b'PX_RESTORE_OK':raise RestoreError('Final unmount or flush failed.')
     return {'sample_start':layout['sample_start'],'sample_end':end,'guest_target_sectors':guest_sectors,'source_regular_files':int(counts[1]),'target_regular_files':int(counts[2])}
+
+
+APPLICATION_FILES=('ProphetX','ProphetXBackup','startup.sh')
+
+def application_hashes(root):
+    hashes={}
+    for name in APPLICATION_FILES:
+        path=root/name
+        if not stat.S_ISREG(path.lstat().st_mode):
+            raise RestoreError('Expected regular application file: '+name)
+        hashes[name]=digest_file(path)
+    return hashes
+
+def partition_hashes(fd,layout,session):
+    # Use the already pinned disk and only expose the sample partition.
+    start=layout['sample_start']
+    mountdir=Path(tempfile.mkdtemp(dir=session,prefix='verify-'))
+    loop=None
+    try:
+        loop=subprocess.check_output(['losetup','--find','--show','--read-only',
+            '--offset',str(start*512),'--sizelimit',str((layout['sample_end']+1-start)*512),
+            f'/proc/self/fd/{fd}'],pass_fds=(fd,),text=True,stderr=subprocess.PIPE).strip()
+        subprocess.run(['mount','-t','qnx6','-o','ro,nosuid,nodev,noexec',loop,str(mountdir)],check=True,capture_output=True,text=True)
+        try:
+            return application_hashes(mountdir)
+        finally:
+            subprocess.run(['umount',str(mountdir)],check=True)
+    except subprocess.CalledProcessError as exc:
+        reason=(exc.stderr or '').strip() or str(exc)
+        raise RestoreError(f'QNX6 verification failed during {exc.cmd[0]}: {reason}') from exc
+    except OSError as exc:
+        raise RestoreError(f'Could not open or read QNX6 application files: {exc}') from exc
+    finally:
+        if loop:subprocess.run(['losetup','-d',loop],check=True)
+        mountdir.rmdir()
+
+def verify_application(backup_fd,target_fd,layout,details,session):
+    source=partition_hashes(backup_fd,layout,session)
+    return verify_target_application(source,target_fd,details,session)
+
+def verify_target_application(source,target_fd,details,session):
+    restored=partition_hashes(target_fd,details,session)
+    for name in APPLICATION_FILES:
+        if source[name]!=restored[name]:
+            raise RestoreError('Restored file differs from backup: '+name)
+    return source
 
 
 def parser():
@@ -207,13 +278,13 @@ def parser():
     return p
 
 
-def main(argv=None):
+def main(argv=None,*,owned_root=None):
     p=parser();a=p.parse_args(argv)
     if sys.platform!='linux':p.error('Run this launcher in Linux (including a Linux VM). See README for the manual UTM method.')
     if (not a.test_image or not a.maintenance) and os.geteuid()!=0:p.error('Whole-disk restore needs root access; run with sudo.')
     if not shutil.which(a.qemu):p.error('QEMU is missing; install qemu-system-x86.')
     if a.session_dir is not None and a.session_dir.exists():p.error('Session directory already exists. Choose a new one; old logs are retained.')
-    process=None;copy_progress=None;target_monitor=None;fds=[];created_target=None;outcome={'status':'stopped'}
+    process=None;copy_progress=None;target_monitor=None;nbd_server=None;fds=[];created_target=None;outcome={'status':'stopped'}
     try:
         print('Prophet X SSD restore. Keep the original SSD disconnected.',flush=True)
         if a.backup is None:a.backup=Path(ask('Backup image path: ').strip())
@@ -225,7 +296,6 @@ def main(argv=None):
         layout=backup_layout(backup)
         backup_identity=file_identity(backup)
         if not a.target and not a.test_image:
-            deadline=time.monotonic()+10
             while True:
                 devices=json.loads(subprocess.run(['lsblk','--json','--bytes','--nodeps','--output','PATH,TYPE'],check=True,capture_output=True,text=True).stdout)['blockdevices']
                 candidates=[];rejected=[]
@@ -233,21 +303,25 @@ def main(argv=None):
                     if node['type']!='disk':continue
                     try:candidates.append(inspect_target(node['path'],layout['bytes']))
                     except RestoreError as error:rejected.append((node['path'],str(error)))
-                if candidates or time.monotonic()>=deadline:break
-                time.sleep(1)
-            if rejected:
-                print('Visible disks unavailable for restore:',flush=True)
-                for path,reason in rejected:print(f'  {path}: {reason}',flush=True)
-            if not candidates:
-                if rejected:raise RestoreError('No suitable unused disks found. See the rejection reasons above; no disk has been written.')
-                raise RestoreError('No suitable unused disks found. Attach the replacement SSD to Linux and rerun.')
-            print('\nSuitable unused replacement disks:',flush=True)
-            for i,d in enumerate(candidates,1):print(f'{i}. {d["path"]} — {d["model"]}, serial {d["serial"] or "unavailable (VirtualBox)"}, {d["bytes"]:,} bytes',flush=True)
-            choice=ask('Choose target number (anything else cancels): ').strip()
-            if not choice.isdigit() or not 1<=int(choice)<=len(candidates):raise RestoreError('No target selected.')
-            selected=candidates[int(choice)-1]
-            a.target=Path(selected['path'])
-            if inspect_target(a.target,layout['bytes'])!=selected:raise RestoreError('Selected disk changed during selection.')
+                if rejected:
+                    print('\nVisible disks unavailable for restore:',flush=True)
+                    for path,reason in rejected:print(f'  {path}: {reason}',flush=True)
+                if candidates:
+                    print('\nSuitable unused replacement disks:',flush=True)
+                    for i,d in enumerate(candidates,1):print(f'{i}. {d["path"]} — {d["model"]}, serial {d["serial"] or "unavailable (VirtualBox)"}, {d["bytes"]:,} bytes',flush=True)
+                else:
+                    print('\nNo suitable unused replacement disks found.',flush=True)
+                print('After connecting a drive, wait for it to spin up, then press R and Enter.',flush=True)
+                choice=ask('Choose target number, R to rescan, or 0 to cancel: ').strip()
+                if choice.lower()=='r':continue
+                if not choice.isdigit() or not 1<=int(choice)<=len(candidates):raise RestoreError('No target selected.')
+                selected=candidates[int(choice)-1]
+                a.target=Path(selected['path'])
+                if inspect_target(a.target,layout['bytes'])!=selected:raise RestoreError('Selected disk changed during selection.')
+                break
+        if a.target or os.geteuid()==0:
+            for tool in ('losetup','mount','umount'):
+                if not shutil.which(tool):raise RestoreError('Application verification requires '+tool)
         if a.target:
             identity=inspect_target(a.target,layout['bytes'])
             print('Target:',json.dumps(identity,indent=2),flush=True)
@@ -266,17 +340,28 @@ def main(argv=None):
         if target_fd not in fds:fds.append(target_fd)
         if a.target:target_monitor=TargetMonitor(identity)
         # Pin the selected target before spending time extracting/building maintenance.
+        built_sha256=None
         if a.maintenance:maintenance=a.maintenance.resolve(strict=True)
         else:
             print('Preparing the maintenance environment from the backup boot partition…',flush=True)
-            maintenance=prepare(backup,a.session_dir,build_tools())
+            maintenance,built_sha256=prepare(backup,a.session_dir,build_tools())
         if ',' in str(a.session_dir):raise RestoreError('Session path must not contain commas.')
-        layout,identities=verify_inputs(backup,maintenance)
+        layout,identities=verify_inputs(backup,maintenance,built_sha256=built_sha256)
         if identities[str(backup)]!=backup_identity:raise RestoreError('Backup changed during target selection or preparation.')
         target_stat=os.fstat(target_fd)
-        def revalidate():
+        def check_devices():
             if target_monitor:target_monitor.check()
-            for path,initial in identities.items():
+            if nbd_server and nbd_server.failure:raise RestoreError(nbd_server.failure)
+
+        def revalidate(*,target_only=False):
+            check_devices()
+            while not target_only and nbd_server and nbd_server.reconnecting.is_set():
+                check_devices()
+                time.sleep(.25)
+            for path,initial in (() if target_only else identities.items()):
+                if nbd_server and nbd_server.reconnected and path==str(backup):
+                    if nbd_server.current_size()!=layout['bytes']:raise RestoreError('Reconnected backup size changed.')
+                    continue
                 if file_identity(path)!=initial:raise RestoreError('Verified input changed before handoff: '+path)
             if a.target and inspect_target(a.target,layout['bytes'])!=identity:raise RestoreError('Target identity or usage changed. No further writes permitted.')
             now=os.stat(identity['path'])
@@ -286,31 +371,55 @@ def main(argv=None):
         for fd,path in zip(fds[1:],(maintenance,backup)):
             s=os.fstat(fd)
             if (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)!=identities[str(path)]:raise RestoreError('An input changed while opening it.')
+        verified=a.target is not None or os.geteuid()==0
+        if verified:
+            print('Reading application hashes before erasing the target…',flush=True)
+            source_hashes=partition_hashes(fds[2],layout,a.session_dir)
+        nbd_path=a.session_dir/'backup.nbd.sock'
+        nbd_server=BackupNBDServer(nbd_path,backup,fds[2],layout['bytes'],describe_backup_volume(backup,owned_root))
+        nbd_server.start()
         cmd=[a.qemu,'-accel','tcg','-cpu','max','-smp','1','-m','512','-machine','pc','-display','none','-nic','none','-monitor','none','-chardev','stdio,id=pxserial,signal=off','-serial','chardev:pxserial','-boot','c']
         qmp_path=a.session_dir/'progress.sock'
         cmd+=['-qmp',f'unix:{qmp_path},server=on,wait=off']
-        for index,fd in enumerate((fds[1],fds[2],fds[0])):
-            cmd+=['-drive',f'file=/proc/self/fd/{fd},if=ide,index={index},format=raw'+(',snapshot=on' if index<2 else ',id=pxtarget,werror=report,rerror=report')]
+        cmd+=['-drive',f'file=/proc/self/fd/{fds[1]},if=ide,index=0,format=raw,snapshot=on']
+        cmd+=['-drive',f'file=nbd:unix:{nbd_path},if=ide,index=1,format=raw,snapshot=on']
+        cmd+=['-drive',f'file=/proc/self/fd/{fds[0]},if=ide,index=2,format=raw,id=pxtarget,werror=report,rerror=report']
         env=dict(os.environ,TMPDIR=str(a.session_dir.resolve()))
         revalidate()
         process=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,pass_fds=fds,env=env)
         deadline=time.monotonic()+10
         while not qmp_path.exists() and process.poll() is None and time.monotonic()<deadline:time.sleep(.05)
-        copy_progress=CopyProgress(qmp_path)
+        copy_progress=CopyProgress(qmp_path,nbd_server,check_devices)
         def confirm(stage):
             required=stage
             print('Target: '+identity['path']+' — '+identity.get('model','test image')+', serial '+(identity.get('serial') or 'unavailable'),flush=True)
-            print(('All target data will be erased.' if stage=='ERASE' else 'The target sample partition will now be formatted.'),flush=True)
-            if ask('Type '+required+' to continue or anything else to abort: ').strip()!=required:raise RestoreError('Confirmation declined; restore stopped.')
+            print('All target data will be erased.',flush=True)
+            if ask('Type '+required+' to continue or anything else to abort: ').strip().upper()!=required:raise RestoreError('Confirmation declined; restore stopped.')
         with (a.session_dir/'qnx-console.log').open('wb') as log:
-            console=Console(process,log);console.copy_progress=copy_progress
+            console=Console(process,log);console.copy_progress=copy_progress;console.is_paused=nbd_server.reconnecting.is_set
+            console.active_time=nbd_server.active_time
             def check_health():
-                if target_monitor:target_monitor.check()
-                copy_progress.written()  # also drains QMP I/O errors during every guest phase
+                check_devices()
+                if not nbd_server.reconnecting.is_set():
+                    copy_progress.written()  # also drains QMP I/O errors during every guest phase
             console.check_health=check_health
             details=run_guest(console,layout,identity['bytes'],confirm,revalidate,Path(__file__).with_name('qnx_restore.sh').read_text())
-        if target_monitor:target_monitor.check()
+        revalidate()
+        copy_progress.written()  # drain any last target errors before stopping QEMU
+        process.terminate()
+        process.wait(timeout=10)
+        os.fsync(target_fd)
+        revalidate(target_only=True)
+        if verified:
+            print('Comparing restored application files with the backup (SHA-256)…',flush=True)
+            details['application_sha256']=verify_target_application(source_hashes,target_fd,details,a.session_dir)
+            revalidate(target_only=True)
+        else:
+            print('Non-root test image: application hash verification skipped.',flush=True)
         outcome={'status':'passed','target':identity,**details,'checks':['boot area copied','partition table','read-only remount','expected boot and application files','matching regular-file counts'],'scope':'No full byte comparison; physical boot, playback and import validation still required.'}
+        if verified:
+            outcome['checks'].append('SHA-256 matches for '+', '.join(APPLICATION_FILES))
+            print('Application file hashes match the backup.',flush=True)
         print('Restore completed. Boot structure, read-only remount and file-count checks passed. Test boot, sample playback and import in the Prophet X.',flush=True)
         return 0
     except (RestoreError,OSError,ValueError,subprocess.SubprocessError,KeyboardInterrupt,EOFError) as e:
@@ -325,6 +434,7 @@ def main(argv=None):
             except subprocess.TimeoutExpired:process.kill();process.wait()
         if process:
             process.stdin.close();process.stdout.close()
+        if nbd_server:nbd_server.close()
         if target_monitor:target_monitor.close()
         for fd in fds:os.close(fd)
         if a.session_dir is not None and a.session_dir.is_dir():(a.session_dir/'result.json').write_text(json.dumps(outcome,indent=2)+'\n')
